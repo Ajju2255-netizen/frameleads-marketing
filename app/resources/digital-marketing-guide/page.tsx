@@ -25,6 +25,7 @@ import {
 } from "lucide-react"
 
 export const metadata = {
+  alternates: { canonical: "/resources/digital-marketing-guide" },
   title: "Complete Digital Marketing Guide 2025 | Frameleads",
   description: "Master digital marketing with our comprehensive guide covering SEO, PPC, social media, content marketing, and more. Expert strategies for 2025 success.",
 }

@@ -49,9 +49,17 @@ export const metadata: Metadata = {
     icon: '/favicon.png',
     apple: '/favicon.png',
   },
-  alternates: {
-    canonical: SITE_URL,
-  },
+  // NOTE: no `alternates` here on purpose.
+  //
+  // `alternates.canonical` set on the root layout is INHERITED by every page that
+  // does not override it, which silently canonicalised 78 pages to the homepage.
+  // Each page now declares its own canonical via lib/seo/page-metadata.ts.
+  //
+  // hreflang deliberately lives per-page too, not here: App Router REPLACES the
+  // whole `alternates` object when a child sets one, so a root-level `languages`
+  // block is overwritten by every page and emits nothing. It also has to name a
+  // real alternate URL — pointing en-GB at /uk before those pages exist would be
+  // a false signal. Added per-page in Workstream 1 alongside the /uk/ routes.
   openGraph: {
     type: 'website',
     url: SITE_URL,
@@ -183,13 +191,9 @@ const ORGANIZATION_SCHEMA = {
     "https://www.facebook.com/profile.php?id=61577223400100",
     ...OPTIONAL_ORG_SAMEAS,
   ],
-  aggregateRating: {
-    "@type": "AggregateRating",
-    ratingValue: "4.9",
-    reviewCount: "200",
-    bestRating: "5",
-    worstRating: "1",
-  },
+  // aggregateRating intentionally omitted: Google's structured-data policy requires
+  // ratings to be backed by verifiable, user-visible reviews. Reinstate only with
+  // real Review items sourced from a review platform.
   // Service-area-business marker for Google + map crawlers
   hasMap: process.env.NEXT_PUBLIC_GBP_MAP_URL || undefined,
   priceRange: "₹₹–₹₹₹",

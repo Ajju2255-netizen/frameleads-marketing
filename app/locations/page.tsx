@@ -1,6 +1,14 @@
 import Link from "next/link"
 import { MapPin, ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { staticPageMetadata } from "@/lib/seo/page-metadata"
+
+export const metadata = staticPageMetadata({
+  title: "Digital Marketing Locations | Frameleads",
+  description:
+    "Frameleads' market coverage — country and city hubs for India, the UK, UAE, Singapore, the US, Canada, Australia and more, each with local channel mix and compliance notes.",
+  path: "/locations",
+})
 
 export default function LocationsPage() {
   const locations = [

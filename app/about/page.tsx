@@ -5,6 +5,7 @@ import Testimonials from "../components/testimonials"
 import { Users, Target, Award, TrendingUp, ShieldCheck, Globe2, Trophy, BarChart3, Handshake } from "lucide-react"
 
 export const metadata = {
+  alternates: { canonical: "/about" },
   title: "About Frameleads | High-Trust Digital Marketing Agency",
   description: "Frameleads is a results-driven digital marketing agency delivering compounding growth through SEO, PPC, Social, and Content. 200+ engagements. Global coverage.",
 }

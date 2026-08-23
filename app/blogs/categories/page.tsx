@@ -1,6 +1,7 @@
 import Link from "next/link"
 
 export const metadata = {
+  alternates: { canonical: "/blogs/categories" },
   title: "Blog Categories | Frameleads",
   description: "Browse blog posts by category such as Performance Marketing, SEO, and Paid Social.",
 }

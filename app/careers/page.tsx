@@ -4,6 +4,7 @@ import FloatingNotifications from "../components/floating-notifications"
 import { Users, Target, Award, TrendingUp, ShieldCheck, Globe2, Trophy, BarChart3, Handshake, Star, Briefcase, MapPin, Clock, DollarSign, Heart, Zap, BookOpen, Coffee } from "lucide-react"
 
 export const metadata = {
+  alternates: { canonical: "/careers" },
   title: "Careers | Join Frameleads Digital Marketing Team",
   description: "Join our dynamic team of digital marketing experts. Explore career opportunities at Frameleads and be part of India's leading growth marketing agency.",
 }

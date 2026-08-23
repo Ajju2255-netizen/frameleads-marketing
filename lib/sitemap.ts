@@ -78,7 +78,6 @@ const STATIC_PILLAR_INDUSTRY_SLUGS = [
 	"technology-and-saas",
 	"ecommerce",
 	"financial-services",
-	"digital-marketing-for-technology-and-saas",
 ];
 
 const STATIC_PILLAR_COUNTRY_SLUGS = [

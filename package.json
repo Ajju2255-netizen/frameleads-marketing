@@ -20,7 +20,8 @@
     "cf:deploy:populate": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "cf:deploy:full": "next build && opennextjs-cloudflare build && OPEN_NEXT_DEPLOY=true wrangler deploy && node scripts/deploy-workflow.js",
     "cf:typegen": "wrangler types",
-    "cf:upload-data": "node scripts/upload-data-to-r2.js"
+    "cf:upload-data": "node scripts/upload-data-to-r2.js",
+    "check:canonicals": "node scripts/check-canonicals.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
