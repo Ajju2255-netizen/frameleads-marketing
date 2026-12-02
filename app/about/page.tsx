@@ -62,8 +62,10 @@ export default function AboutPage() {
     "url": "https://frameleads.com/about",
     "logo": "https://frameleads.com/logos/brand-logo.png",
     "sameAs": ["https://linkedin.com/company/frameleads", "https://www.instagram.com/frameleads/"],
-    "contactPoint": [{ "@type": "ContactPoint", "telephone": "+91 9901450425", "contactType": "customer service", "areaServed": "Worldwide" }],
-    "aggregateRating": { "@type": "AggregateRating", "ratingValue": "4.9", "reviewCount": "200" }
+    "contactPoint": [{ "@type": "ContactPoint", "telephone": "+91 9901450425", "contactType": "customer service", "areaServed": "Worldwide" }]
+    // aggregateRating intentionally omitted: Google's structured-data policy requires
+    // ratings to be backed by verifiable, user-visible reviews. Reinstate only with
+    // real Review items sourced from a review platform.
   }
 
   return (

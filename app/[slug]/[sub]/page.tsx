@@ -21,7 +21,7 @@ import {
 import { questions, getQuestion } from "@/lib/data/questions";
 import { glossary } from "@/lib/data/glossary";
 
-export const revalidate = 86400;
+export const revalidate = 2592000; // 30d — programmatic pages rebuild only when their source data changes
 export const dynamicParams = true;
 
 export async function generateStaticParams() {

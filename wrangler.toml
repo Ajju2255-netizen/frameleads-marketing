@@ -61,4 +61,4 @@ NEXT_PUBLIC_API_URL = "https://frameleads-api.workajsal.workers.dev"
 # ─────────────────────────────────────────────────────────────────────────
 [observability]
 enabled = true
-head_sampling_rate = 1
+head_sampling_rate = 0.01

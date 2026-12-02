@@ -12,7 +12,7 @@ import { parseProgrammaticSlug } from "@/lib/data/slugs";
 // Strict ISR — first hit renders on the worker, R2 caches the response,
 // subsequent hits served from R2 (frameleads-isr-cache). Build does NOT
 // pre-render any of the ~5,000 cells; cache fills lazily as URLs are crawled.
-export const revalidate = 86400;
+export const revalidate = 2592000; // 30d — programmatic pages rebuild only when their source data changes
 
 // Allow any slug at runtime; we validate via parseProgrammaticSlug → notFound().
 export const dynamicParams = true;
