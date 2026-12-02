@@ -29,6 +29,7 @@ import { TimestampStamp } from "./TimestampStamp";
 import { AuthorCard } from "./AuthorCard";
 import { DEFAULT_AUTHOR } from "@/lib/data/authors";
 import { services, type Service } from "@/lib/data";
+import { BriefFlow } from "@/components/question-flow/BriefFlow";
 
 const SITE_URL = "https://frameleads.com";
 const PUBLISHED_AT = "2025-12-01";
@@ -341,6 +342,9 @@ export function ServiceHubPage({ serviceId, urlPath }: Props) {
 					updatedAt={dateModified}
 				/>
 			</main>
+			{/* Opens by itself a few seconds in. Portals to <body>, so it is
+			    outside <main> and out of the document outline. */}
+			<BriefFlow service={serviceId} source="hub-flow" />
 		</>
 	);
 }

@@ -167,7 +167,10 @@ export default function Footer() {
                   placeholder="Enter your email"
                   className="w-full px-3 py-2 bg-white/80 border border-[#FFE4D6]/30 rounded-lg text-[#5A5A5A] placeholder-[#5A5A5A]/50 focus:outline-none focus:ring-2 focus:ring-[#FF6B35] focus:border-transparent backdrop-blur-xl text-xs"
                 />
-                <Link href="/contact">
+                {/* A newsletter signup that happens to link to /contact.
+                    Somebody who typed their email here wants a newsletter,
+                    not a nine-question brief, so it opts out of the flow. */}
+                <Link href="/contact" data-no-brief>
                   <Button className="w-full bg-gradient-to-r from-[#FF6B35] to-[#FF8A50] hover:from-[#FF8A50] hover:to-[#FF6B35] text-white font-semibold px-4 py-2 rounded-lg shadow-lg shadow-[#FF6B35]/25 hover:shadow-[#FF6B35]/40 transition-all duration-300 transform hover:scale-105 text-xs">
                     Subscribe
                   </Button>

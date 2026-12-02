@@ -10,6 +10,7 @@ import { MetaPixel } from "./components/meta-pixel"
 import { SchemaInjector } from "@/components/templates/SchemaInjector"
 import Navbar from "./components/navbar"
 import Footer from "./components/footer"
+import { BriefFlowHost } from "@/components/question-flow/BriefFlowHost"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -255,6 +256,11 @@ export default function RootLayout({
         {children}
         <Footer />
         <StickyMobileCTA />
+        {/* The brief flow, mounted once for the whole site. It renders
+            nothing until something asks for it: a timer on a service page,
+            or a click on a "Contact us" / "Get a free audit" CTA anywhere.
+            Portals to <body>, so it sits outside the document outline. */}
+        <BriefFlowHost />
         <GoogleAnalyticsComponent GA_MEASUREMENT_ID={GA_MEASUREMENT_ID} />
         <MetaPixel pixelId={process.env.NEXT_PUBLIC_META_PIXEL_ID} />
       </body>

@@ -6,6 +6,7 @@
     "build": "next build",
     "dev": "next dev",
     "lint": "next lint",
+    "verify-question-flows": "node scripts/verify-question-flows.mjs",
     "start": "next start",
     "generate-sitemap": "node scripts/generate-sitemap.js",
     "watch-sitemap": "node scripts/watch-sitemap.js",

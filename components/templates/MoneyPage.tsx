@@ -45,6 +45,7 @@ import { TimestampStamp } from "./TimestampStamp";
 import { AuthorCard } from "./AuthorCard";
 import { DEFAULT_AUTHOR } from "@/lib/data/authors";
 import { services, getGeo, type Service, type Geo, type Industry } from "@/lib/data";
+import { BriefFlow } from "@/components/question-flow/BriefFlow";
 import {
 	getMoneyPage,
 	buildProgrammaticServiceMoneyPage,
@@ -544,6 +545,18 @@ export function MoneyPage(props: Props) {
 					updatedAt={dateModified}
 				/>
 			</main>
+			{/* Opens by itself a few seconds in. Portals to <body>, so it is
+			    outside <main> and out of the document outline. */}
+			<BriefFlow
+				service={
+					props.service?.id ??
+					money.primaryServiceId ??
+					money.composite?.serviceIds[0] ??
+					props.industry?.primaryServices[0] ??
+					"performance-marketing"
+				}
+				source="money-flow"
+			/>
 		</>
 	);
 }

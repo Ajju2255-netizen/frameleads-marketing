@@ -21,6 +21,7 @@ import {
 	type Geo,
 } from "@/lib/data";
 import { DEFAULT_AUTHOR } from "@/lib/data/authors";
+import { BriefFlow } from "@/components/question-flow/BriefFlow";
 
 const PUBLISHED_AT = "2025-12-01";
 
@@ -271,6 +272,9 @@ export function Tier11Page({ industry, geo, url }: Props) {
 				/>
 				<InboundLinksHint count={sameIndustryOtherGeos.length + serviceForIndustryInGeo.length + sameGeoOtherIndustries.length} />
 			</main>
+			{/* Opens by itself a few seconds in. Portals to <body>, so it is
+			    outside <main> and out of the document outline. */}
+			<BriefFlow service={industry.primaryServices[0] ?? "performance-marketing"} source="tier11-flow" />
 		</>
 	);
 }

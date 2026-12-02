@@ -20,6 +20,7 @@ import {
 	type Industry,
 } from "@/lib/data";
 import { DEFAULT_AUTHOR } from "@/lib/data/authors";
+import { BriefFlow } from "@/components/question-flow/BriefFlow";
 
 const PUBLISHED_AT = "2025-12-01";
 
@@ -293,6 +294,9 @@ export function IndustryPillarPage({ industry, url }: Props) {
 				/>
 				<InboundLinksHint count={services.length + geos.length} />
 			</main>
+			{/* Opens by itself a few seconds in. Portals to <body>, so it is
+			    outside <main> and out of the document outline. */}
+			<BriefFlow service={industry.primaryServices[0] ?? "performance-marketing"} source="industry-pillar-flow" />
 		</>
 	);
 }

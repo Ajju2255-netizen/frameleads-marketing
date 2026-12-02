@@ -20,6 +20,7 @@ import {
 	type Geo,
 } from "@/lib/data";
 import { DEFAULT_AUTHOR } from "@/lib/data/authors";
+import { BriefFlow } from "@/components/question-flow/BriefFlow";
 
 const PUBLISHED_AT = "2025-12-01";
 
@@ -269,6 +270,9 @@ export function Tier5Page({ service, industry, geo, url }: Props) {
 					count={sameIndustryOtherGeos.length + sameGeoOtherServices.length}
 				/>
 			</main>
+			{/* Opens by itself a few seconds in. Portals to <body>, so it is
+			    outside <main> and out of the document outline. */}
+			<BriefFlow service={service.id} source="tier5-flow" />
 		</>
 	);
 }

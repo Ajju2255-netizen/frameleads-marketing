@@ -21,6 +21,7 @@ import {
 	type Industry,
 } from "@/lib/data";
 import { DEFAULT_AUTHOR } from "@/lib/data/authors";
+import { BriefFlow } from "@/components/question-flow/BriefFlow";
 
 const PUBLISHED_AT = "2025-12-01";
 
@@ -249,6 +250,9 @@ export function Tier4Page({ service, industry, url }: Props) {
 					count={relatedTier3.length + sameIndustrySiblings.length}
 				/>
 			</main>
+			{/* Opens by itself a few seconds in. Portals to <body>, so it is
+			    outside <main> and out of the document outline. */}
+			<BriefFlow service={service.id} source="tier4-flow" />
 		</>
 	);
 }
