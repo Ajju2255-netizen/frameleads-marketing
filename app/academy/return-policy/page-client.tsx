@@ -311,8 +311,8 @@ export function ReturnPolicyPage() {
                   <h3 className="text-xl font-semibold text-white mb-3">Email Support</h3>
                   <p className="text-gray-400 mb-4">Get help with any questions or technical issues</p>
                   <div className="space-y-2">
-                    <a href="mailto:ajsal@frameleads.com" className="block text-green-400 hover:text-green-300 transition-colors duration-300">
-                      ajsal@frameleads.com
+                    <a href="mailto:team@frameleads.com" className="block text-green-400 hover:text-green-300 transition-colors duration-300">
+                      team@frameleads.com
                     </a>
                     <a href="mailto:cloe@frameleads.com" className="block text-green-400 hover:text-green-300 transition-colors duration-300">
                       cloe@frameleads.com
@@ -391,7 +391,7 @@ export function ReturnPolicyPage() {
                 <h3 className="text-green-400 font-semibold mb-4">Contact</h3>
                 <div className="space-y-2 text-gray-300">
                   <p>+91 9901450425</p>
-                  <p>ajsal@frameleads.com</p>
+                  <p>team@frameleads.com</p>
                   <p>cloe@frameleads.com</p>
                 </div>
               </div>

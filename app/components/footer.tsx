@@ -292,11 +292,11 @@ export default function Footer() {
             {/* Contact Info */}
             <div className="space-y-3">
               <a
-                href="mailto:ajsal@frameleads.com"
+                href="mailto:team@frameleads.com"
                 className="flex items-center text-[#5A5A5A] text-sm hover:text-[#FF6B35] transition-colors duration-300"
               >
                 <Mail className="h-4 w-4 mr-3 text-[#FF6B35]" />
-                <span>ajsal@frameleads.com</span>
+                <span>team@frameleads.com</span>
               </a>
               <a
                 href="tel:+919901450425"

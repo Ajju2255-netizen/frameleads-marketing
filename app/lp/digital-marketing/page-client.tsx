@@ -51,6 +51,7 @@
  */
 
 import Image from "next/image";
+import Script from "next/script";
 import { AdsBriefFlow, openAdsBrief } from "@/components/question-flow/AdsBriefFlow";
 import {
 	AI_EDGE,
@@ -67,7 +68,7 @@ import {
 
 const SOURCE = "lp-digital-marketing";
 const PHONE = "+919901450425";
-const EMAIL = "ananya@frameleads.in";
+const EMAIL = "team@frameleads.com";
 /** The lines the ticker cycles. Strong ones are the offer and the capacity. */
 const NOTICES: { text: string; strong?: boolean }[] = [
 	{ text: "Now onboarding a limited number of new clients", strong: true },
@@ -77,6 +78,7 @@ const NOTICES: { text: string; strong?: boolean }[] = [
 	{ text: "Start your brief" , strong: true },
 ];
 
+const CALENDLY = "https://calendly.com/team-frameleads/30min";
 const WHATSAPP =
 	"https://wa.me/919901450425?text=Hi%20Frameleads%2C%20I%27d%20like%20to%20discuss%20a%20project.";
 
@@ -168,6 +170,10 @@ export function DigitalMarketingLanding() {
 			    it fires once per session and never again after the brief is sent,
 			    and any CTA on the page opens it sooner. */}
 			<AdsBriefFlow source={SOURCE} autoOpenAfterMs={4000} />
+			<Script
+				src="https://assets.calendly.com/assets/external/widget.js"
+				strategy="lazyOnload"
+			/>
 
 			{/* ───────────────────────── intake notice ─────────────────────── */}
 			{/*
@@ -651,6 +657,66 @@ export function DigitalMarketingLanding() {
 									</p>
 								</details>
 							))}
+						</div>
+					</div>
+				</div>
+			</section>
+
+			{/* ────────────────────────── book a call ─────────────────────── */}
+			{/*
+			 * Calendly, inline, so booking happens here rather than on someone
+			 * else's page. It sits after the FAQ and before the closing band so
+			 * the two asks stay separate: book a call here, or send a brief
+			 * there. They are different commitments and should not share a
+			 * button.
+			 *
+			 * The widget script is lazyOnload, so it waits for the browser to go
+			 * idle instead of competing with the page: it is roughly 100KB of
+			 * third-party JavaScript for a section most visitors scroll past.
+			 * widget.js initialises any .calendly-inline-widget it finds, so
+			 * nothing here has to call it.
+			 *
+			 * The anchor below it is not a fallback nicety. If the script is
+			 * blocked, by a tracker blocker or a corporate network, the embed
+			 * renders as an empty box and the section silently stops working;
+			 * the link still books.
+			 *
+			 * Deliberately not passing hide_gdpr_banner. Calendly sets its own
+			 * cookies and this page takes traffic from 12+ countries including
+			 * the UK, so its consent prompt should appear rather than be
+			 * suppressed by us.
+			 */}
+			<section className="bg-[#EAE5DA]">
+				<div className={`${WRAP} py-20 sm:py-28`}>
+					<Marker label="Rather talk first" />
+					<div className="mt-10 grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+						<div>
+							<h2 className={`max-w-[14ch] ${H2}`}>Book a thirty minute call.</h2>
+							<p className="mt-7 max-w-[44ch] text-[16.5px] leading-[1.6] text-[#131210]/70">
+								Pick a time that suits you. We turn up having looked at your market
+								and whatever is already running, so the half hour goes on what to do
+								about it rather than on introductions.
+							</p>
+							<a
+								href={CALENDLY}
+								target="_blank"
+								rel="noopener noreferrer"
+								data-no-brief
+								className="mt-8 inline-flex items-center gap-2 text-[14px] font-semibold text-[#131210] underline decoration-[#131210]/30 underline-offset-4 transition-colors hover:text-[#FF5A1F] hover:decoration-[#FF5A1F]"
+							>
+								Open the calendar in a new tab
+								<span aria-hidden>→</span>
+							</a>
+						</div>
+
+						<div className="border border-[#131210]/15 bg-white p-1.5">
+							{/* No data-auto-load="false" here: that flag tells widget.js to
+							    skip this element, and the box renders empty. The script
+							    initialises any .calendly-inline-widget it finds on load. */}
+							<div
+								className="calendly-inline-widget h-[700px] w-full"
+								data-url={CALENDLY}
+							/>
 						</div>
 					</div>
 				</div>

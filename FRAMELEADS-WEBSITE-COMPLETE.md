@@ -1199,7 +1199,7 @@ Blog (3 posts hard-coded)  → underutilized as an internal-link feeder
 ## 13. Off-Page / Authority 🟡
 
 - ✅ Social handles in footer + `sameAs` JSON-LD on `/about` and `/our-team`: LinkedIn (`linkedin.com/company/frameleads`), Instagram (`instagram.com/frameleads`), Facebook, YouTube (`@ajsalabbas8093`)
-- ✅ Real NAP visible — Electronic City, Bangalore 560100; `+91 6362821368`; `ajsal@frameleads.com` / `hello@frameleads.com` (`app/contact/page.tsx:21-31`; footer)
+- ✅ Real NAP visible — Electronic City, Bangalore 560100; `+91 6362821368`; `team@frameleads.com` / `hello@frameleads.com` (`app/contact/page.tsx:21-31`; footer)
 - 🟡 "Shark Tank India experience" claim in root metadata + Academy bio — **no dedicated proof page**, no episode link, no third-party press
 - 📋 **No Crunchbase, AngelList, Tracxn, Google Business Profile, Wikidata, Inc42 / YourStory feature links** anywhere on the site
 - 📋 No editorial-policy page, no "how we audit" methodology page, no standalone "Frameleads Growth System™" pillar page (despite trademark usage)
@@ -1836,7 +1836,7 @@ Goal: get **cited inside** AI-generated answers / AI Overviews.
   - **`components/templates/EmbeddedLeadForm.tsx`** (new — ~200 lines): client component with name + email + phone + service (auto-populated, read-only) + message + honeypot fields. Submits via the same `submitLead()` client wrapper as `/free-marketing-audit` so:
     - GA4 `generate_lead` + `lead_submitted` events fire on submit
     - Meta Pixel `Lead` event fires
-    - Worker side stores + emails identically (Resend → ajsal@frameleads.com + R2 archive)
+    - Worker side stores + emails identically (Resend → team@frameleads.com + R2 archive)
     - Full source attribution preserved via `source` prop (e.g. `money-seo-company-in-mumbai-mid`, `guide-real-estate-marketing-mid`, `hub-seo-services-mid`)
   - **States**: `idle` (form) → `submitting` (button disabled, "Sending…") → `ok` (inline success card with lead reference + WhatsApp escalation link) | `error` (inline error band with retry).
   - **Fallback**: every form retains a "Prefer the full form? Open /free-marketing-audit →" link for users who want the longer form experience or hit a JS-disabled environment.

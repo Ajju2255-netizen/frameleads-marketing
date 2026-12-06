@@ -17,7 +17,7 @@ export function AcademyContactPage() {
   const contactInfo = [
     { icon: MapPin, title: 'Visit Our Office', details: ['Electronic City, Bangalore', 'Karnataka 560100', 'India'] },
     { icon: Phone, title: 'Call Us', details: ['+91 9901450425', 'Mon-Fri: 9AM-6PM'] },
-    { icon: Mail, title: 'Email Us', details: ['ajsal@frameleads.com', 'cloe@frameleads.com'] },
+    { icon: Mail, title: 'Email Us', details: ['team@frameleads.com', 'cloe@frameleads.com'] },
     { icon: Clock, title: 'Business Hours', details: ['Mon - Fri: 9:00 AM - 6:00 PM'] },
   ]
 

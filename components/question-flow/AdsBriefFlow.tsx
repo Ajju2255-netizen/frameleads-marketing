@@ -357,23 +357,20 @@ function AdsModal({
 		step.kind === "q" ? plan.questions[step.at] : undefined;
 
 	/*
-	 * Two different totals, because they answer two different things.
+	 * The counter shows the position only, never "of N".
 	 *
-	 * `askTotal` is what the counter says, and it counts questions only — the
-	 * contact step announces itself as "last step" rather than as a numbered
-	 * question, so including it would mean promising one more question than is
-	 * actually asked. Until a service is chosen the real count is not
-	 * knowable, so it shows the commonest path's nine; picking a service
-	 * replaces that with the truth.
+	 * It used to read "Question 1 of 9". The total is not knowable before a
+	 * service is picked, so that nine was the commonest path's count standing
+	 * in for every path, and it changed under the visitor the moment they
+	 * answered. A number that moves is worse than no number, and the bar
+	 * already carries the sense of progress.
 	 *
-	 * `barTotal` is the progress bar's denominator and does include the
-	 * contact step, because the bar measures how far through the whole thing
-	 * somebody is and has to reach its end when they finish. It takes the
-	 * same estimate before a service is chosen — the real list is one
+	 * `barTotal` is the bar's denominator and does include the contact step,
+	 * because the bar has to reach its end when somebody finishes. It still
+	 * takes the estimate before a service is chosen: the real list is one
 	 * question long at that point, and a bar sitting at half way on the first
 	 * question would be telling an obvious lie.
 	 */
-	const askTotal = plan.choice ? plan.questions.length : 9;
 	const barTotal = plan.choice ? plan.questions.length + 1 : 10;
 	const reached = step.kind === "q" ? step.at + 1 : barTotal;
 
@@ -592,7 +589,7 @@ function AdsModal({
 									? "Brief sent"
 									: step.kind === "contact"
 										? "Last step — where to reach you"
-										: `Question ${reached} of ${askTotal}${plan.choice ? "" : " · about a minute"}`}
+										: `Question ${reached}${plan.choice ? "" : " · about a minute"}`}
 							</p>
 						</div>
 						<button

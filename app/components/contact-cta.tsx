@@ -23,7 +23,7 @@ export default function ContactCTA({
   primaryButtonHref = "/contact",
   secondaryButtonHref = "/contact",
   phone = "+91 9901450425",
-  email = "ajsal@frameleads.com",
+  email = "team@frameleads.com",
   hours = "Mon-Fri: 9AM-6PM",
   className = "",
 }: ContactCTAProps) {

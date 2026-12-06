@@ -54,7 +54,7 @@ export function TermsOfServicePage() {
 
             <h2>Contact</h2>
             <p>
-              For questions regarding these Terms, please contact <a href="mailto:ajsal@frameleads.com">ajsal@frameleads.com</a>.
+              For questions regarding these Terms, please contact <a href="mailto:team@frameleads.com">team@frameleads.com</a>.
             </p>
           </div>
         </div>

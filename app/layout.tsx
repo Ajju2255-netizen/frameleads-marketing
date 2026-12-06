@@ -184,7 +184,7 @@ const ORGANIZATION_SCHEMA = {
       contactType: "sales",
       areaServed: ["IN", "AE", "SA", "SG", "GB", "US", "CA", "AU"],
       availableLanguage: ["en", "hi"],
-      email: "ajsal@frameleads.com",
+      email: "team@frameleads.com",
     },
   ],
   sameAs: [

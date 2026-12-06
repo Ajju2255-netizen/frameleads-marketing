@@ -40,7 +40,7 @@ export function CookiePolicyPage() {
 
             <h2>Contact</h2>
             <p>
-              For questions about this policy, contact us at <a href="mailto:ajsal@frameleads.com">ajsal@frameleads.com</a>.
+              For questions about this policy, contact us at <a href="mailto:team@frameleads.com">team@frameleads.com</a>.
             </p>
           </div>
         </div>

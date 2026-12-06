@@ -51,7 +51,7 @@ export function PrivacyPolicyPage() {
             <h2>Your Rights</h2>
             <p>
               Depending on your location, you may have rights to access, correct, or delete your
-              personal data. To exercise these rights, contact us at <a href="mailto:ajsal@frameleads.com">ajsal@frameleads.com</a>.
+              personal data. To exercise these rights, contact us at <a href="mailto:team@frameleads.com">team@frameleads.com</a>.
             </p>
 
             <h2>Third-Party Links</h2>
@@ -74,7 +74,7 @@ export function PrivacyPolicyPage() {
 
             <h2>Contact</h2>
             <p>
-              For questions about this policy, contact us at <a href="mailto:ajsal@frameleads.com">ajsal@frameleads.com</a>.
+              For questions about this policy, contact us at <a href="mailto:team@frameleads.com">team@frameleads.com</a>.
             </p>
           </div>
         </div>

@@ -934,7 +934,7 @@ export function AcademyPage() {
                 <h3 className="text-green-400 font-semibold mb-4">Contact</h3>
                 <div className="space-y-2 text-gray-300">
                   <p>+91 9901450425</p>
-                  <p>ajsal@frameleads.com</p>
+                  <p>team@frameleads.com</p>
                 </div>
               </div>
               

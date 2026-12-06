@@ -26,7 +26,7 @@ export function ContactPage() {
     {
       icon: Mail,
       title: "Email Us",
-      details: ["ajsal@frameleads.com", "support@frameleads.com", "careers@frameleads.com"],
+      details: ["team@frameleads.com", "support@frameleads.com", "careers@frameleads.com"],
     },
     {
       icon: Clock,

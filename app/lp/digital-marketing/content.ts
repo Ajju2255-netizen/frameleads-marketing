@@ -55,8 +55,9 @@ export const PROOF: Proof[] = [
 	},
 	{
 		figure: "Shark Tank",
-		label: "India brands",
-		note: "Experience running acquisition for brands that have been on the show.",
+		label: "India brand",
+		/* Singular, and deliberately so: one brand, not a roster. */
+		note: "Acquisition run for a brand that has been on the show.",
 	},
 ];
 
