@@ -11,6 +11,7 @@ import { SchemaInjector } from "@/components/templates/SchemaInjector"
 import Navbar from "./components/navbar"
 import Footer from "./components/footer"
 import { BriefFlowHost } from "@/components/question-flow/BriefFlowHost"
+import { SiteChrome } from "./components/site-chrome"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -252,10 +253,16 @@ export default function RootLayout({
       </Script>
       <body className={`${inter.className}`}>
         <SchemaInjector schema={[ORGANIZATION_SCHEMA, WEBSITE_SCHEMA]} />
-        <Navbar />
+        {/* The dedicated landing pages under /lp/ carry their own header and
+            closing block and get none of this — see ./components/site-chrome. */}
+        <SiteChrome>
+          <Navbar />
+        </SiteChrome>
         {children}
-        <Footer />
-        <StickyMobileCTA />
+        <SiteChrome>
+          <Footer />
+          <StickyMobileCTA />
+        </SiteChrome>
         {/* The brief flow, mounted once for the whole site. It renders
             nothing until something asks for it: a timer on a service page,
             or a click on a "Contact us" / "Get a free audit" CTA anywhere.

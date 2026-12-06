@@ -53,9 +53,9 @@ const WORKER_FILE = resolve(
  * imported as a data URL — no temp file, no build step, and no duplicate
  * copy of the questions that could itself fall out of step.
  */
-async function loadFlows() {
+async function loadTs(entry) {
 	const out = await build({
-		entryPoints: ["lib/data/question-flows.ts"],
+		entryPoints: [entry],
 		bundle: true,
 		format: "esm",
 		platform: "node",
@@ -65,6 +65,9 @@ async function loadFlows() {
 	const code = Buffer.from(out.outputFiles[0].text).toString("base64");
 	return import(`data:text/javascript;base64,${code}`);
 }
+
+const loadFlows = () => loadTs("lib/data/question-flows.ts");
+const loadAdsFlow = () => loadTs("lib/data/ads-flow.ts");
 
 /**
  * Fetch one category, retrying a server-side failure.
@@ -120,6 +123,13 @@ const note = (s) => problems.push(s);
 const flows = await loadFlows();
 const { CATEGORY_QUESTIONS_RAW, EXTRA_IDS, FLOW_CATEGORIES, SERVICE_CATEGORY } = flows;
 
+/**
+ * Every live category, by slug, kept so the paid-landing-page checks at the
+ * bottom can be made against the same fetch rather than asking for all nine
+ * categories a second time.
+ */
+const liveCategories = new Map();
+
 console.log(`Checking ${FLOW_CATEGORIES.length} categories against ${BASE}\n`);
 
 for (const slug of FLOW_CATEGORIES) {
@@ -131,6 +141,7 @@ for (const slug of FLOW_CATEGORIES) {
 		continue;
 	}
 
+	liveCategories.set(slug, live);
 	const liveById = new Map(live.questions.map((q) => [q.id, q]));
 	const authored = CATEGORY_QUESTIONS_RAW[slug];
 
@@ -203,6 +214,122 @@ if (!worker) {
 		}
 	}
 	console.log(`  worker map: ${Object.keys(worker).length} services compared`);
+}
+
+/* ───────────────── the paid landing pages (lib/data/ads-flow.ts) ──────────
+ *
+ * That flow branches — the service is the first question, and every question
+ * after it depends on the answer — so it cannot reuse the straight-line check
+ * above. Three things about it can still go silently wrong, and all three
+ * cost leads rather than throwing:
+ *
+ *  1. One of ITS extra questions (`branch`, `industry`, `ranbefore`,
+ *     `turnover`) becomes a real key in some category. It would then be
+ *     rendered into the note as prose while the category sat waiting for a
+ *     structured answer it could have had.
+ *
+ *  2. A `prefill` names a question or an option value the category no longer
+ *     has. The service picker answers `platforms` on the visitor's behalf,
+ *     and a stale value there is an answer discarded on arrival — the one
+ *     failure mode nobody notices, because the brief still submits.
+ *
+ *  3. A service choice names a category that does not exist, so every brief
+ *     from it lands in the fallback with its answers stripped.
+ */
+const ads = await loadAdsFlow().catch((err) => {
+	note(`lib/data/ads-flow.ts could not be loaded — ${err.message}`);
+	return null;
+});
+
+if (ads) {
+	const { ADS_EXTRA_IDS, SERVICE_CHOICES, buildAdsPlan } = ads;
+	console.log("");
+
+	for (const id of ADS_EXTRA_IDS) {
+		for (const [slug, live] of liveCategories) {
+			if (live.questions.some((q) => q.id === id)) {
+				note(
+					`ads flow: "${id}" is one of our own questions, but "${slug}" now asks it too — send it as an answer instead of in the note.`,
+				);
+			}
+		}
+	}
+
+	/*
+	 * The fine money scales. Each band maps to an option value the category
+	 * defined, and a band whose target no longer exists is an answer dropped
+	 * on arrival — silently, because the brief still submits. buildAdsPlan is
+	 * run once per service to get the rules it would actually use rather than
+	 * reading the tables, so a scale wired to the wrong category is caught
+	 * too.
+	 */
+	for (const choice of SERVICE_CHOICES) {
+		const live = liveCategories.get(choice.category);
+		if (!live) continue;
+		const plan = buildAdsPlan({ service: choice.id });
+		for (const rule of plan.derive) {
+			const liveQ = live.questions.find((q) => q.id === rule.to);
+			if (!liveQ) {
+				note(
+					`ads flow: "${choice.id}" translates "${rule.from}" into "${rule.to}", which "${choice.category}" no longer asks — every answer to it is discarded.`,
+				);
+				continue;
+			}
+			const allowed = new Set(liveQ.options.map((o) => o.value));
+			const bad = [...new Set(Object.values(rule.map))].filter((v) => !allowed.has(v));
+			if (bad.length) {
+				note(
+					`ads flow: "${choice.id}" maps ${rule.from} onto ${rule.to} values ${bad
+						.map((v) => `"${v}"`)
+						.join(", ")}, which "${choice.category}" no longer accepts — those answers are discarded.`,
+				);
+			}
+		}
+	}
+
+	for (const choice of SERVICE_CHOICES) {
+		const live = liveCategories.get(choice.category);
+		if (!live) {
+			note(
+				`ads flow: service "${choice.id}" is authored for category "${choice.category}", which is not one of the categories checked above — its briefs would fall back and lose their answers.`,
+			);
+			continue;
+		}
+
+		const theirs = SERVICE_CATEGORY[choice.id];
+		if (theirs && theirs !== choice.category) {
+			note(
+				`ads flow: service "${choice.id}" is authored for "${choice.category}" but question-flows.ts maps it to "${theirs}" — the two must agree.`,
+			);
+		}
+
+		for (const [qid, value] of Object.entries(choice.prefill ?? {})) {
+			const liveQ = live.questions.find((q) => q.id === qid);
+			if (!liveQ) {
+				note(
+					`ads flow: service "${choice.id}" prefills "${qid}", which "${choice.category}" no longer asks — that answer is discarded on arrival.`,
+				);
+				continue;
+			}
+			if (!liveQ.options.some((o) => o.value === value)) {
+				note(
+					`ads flow: service "${choice.id}" prefills ${qid}="${value}", which "${choice.category}" no longer accepts — that answer is discarded on arrival.`,
+				);
+			}
+		}
+
+		for (const qid of choice.skip ?? []) {
+			if (!live.questions.some((q) => q.id === qid)) {
+				note(
+					`ads flow: service "${choice.id}" skips "${qid}", which "${choice.category}" no longer asks — remove the skip.`,
+				);
+			}
+		}
+	}
+
+	console.log(
+		`  ads flow:  ${SERVICE_CHOICES.length} services, ${ADS_EXTRA_IDS.size} own questions checked`,
+	);
 }
 
 if (problems.length === 0) {

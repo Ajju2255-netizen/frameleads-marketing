@@ -73,7 +73,7 @@ function painted(el: Element): boolean {
 	return radius >= 8 && padX >= 8;
 }
 
-function looksLikeButton(el: Element): boolean {
+export function looksLikeButton(el: Element): boolean {
 	if (el.tagName === "BUTTON" || el.getAttribute("role") === "button") return true;
 	if (el.querySelector("button")) return true;
 	if (painted(el)) return true;
@@ -85,6 +85,24 @@ function looksLikeButton(el: Element): boolean {
 
 /** Asked when the page itself says nothing about which service it is for. */
 const GENERAL_SERVICE = "digital-marketing";
+
+/**
+ * Routes this host leaves alone entirely.
+ *
+ * The paid landing pages under /lp/ run their own flow
+ * (components/question-flow/AdsBriefFlow.tsx), which branches on a service
+ * the visitor chooses rather than one the page knows. Both are mounted on
+ * those pages — this one from the root layout, that one from the page — and
+ * two dialogs answering the same question, one of them asking a set the
+ * visitor did not pick, would be a bad bug on the only pages where every
+ * visit was paid for.
+ *
+ * The landing page also wraps itself in data-no-brief, which covers the
+ * links inside it. This covers the ones that are not: the navbar's own
+ * "Get Free Audit" button is rendered by the layout, sits outside that
+ * wrapper, and would otherwise open this dialog on top of that one.
+ */
+const OWN_FLOW_PREFIX = "/lp/";
 
 /**
  * Longest service id that appears in the path.
@@ -150,6 +168,11 @@ export function BriefFlowHost() {
 	/* The CTAs. */
 	useEffect(() => {
 		const onClick = (e: MouseEvent) => {
+			/* Not our page. See OWN_FLOW_PREFIX. Checked inside the handler
+			   rather than by skipping registration, because the listener is
+			   bound once on mount and a client-side navigation into or out of
+			   /lp/ would not re-run that. */
+			if (window.location.pathname.startsWith(OWN_FLOW_PREFIX)) return;
 			/* Leave anything that is not a plain left click alone, so
 			   cmd-click, middle-click and the context menu still open the real
 			   page in the way the visitor expects. */

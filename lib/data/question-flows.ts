@@ -39,7 +39,22 @@
  * to EXTRA_IDS is routed that way automatically.
  */
 
-export type FlowOption = { value: string; label: string };
+export type FlowOption = {
+	value: string;
+	label: string;
+	/**
+	 * A second line under the label. Optional, and only used by the paid
+	 * landing-page flow (lib/data/ads-flow.ts), whose service picker has to
+	 * say what each service covers. The sitewide modal ignores it.
+	 */
+	hint?: string;
+	/**
+	 * Hide behind a "show all" toggle. For a question with more options than
+	 * anybody should have to read at once — the service picker and the
+	 * industry list. The sitewide modal ignores it and shows everything.
+	 */
+	more?: boolean;
+};
 
 export type FlowQuestion = {
 	/** The partner's answer key. Changing it orphans the answer. */

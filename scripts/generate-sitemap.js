@@ -32,7 +32,12 @@ const CONFIG = {
     'api',
     'components',
     'lib',
-    'hooks'
+    'hooks',
+    // Paid landing pages. They are noindex by design — see
+    // app/lp/google-ads/page.tsx — so listing them on the public HTML
+    // sitemap would be an internal link straight to a page we have told
+    // Google to ignore.
+    'lp'
   ]
 };
 
