@@ -28,63 +28,35 @@
  * because a CTA that cannot be followed is a broken link.
  */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { FlowModal } from "./BriefFlow";
+import { AdsModal } from "./AdsBriefFlow";
 import {
 	BRIEF_EVENT,
 	CTA_OFF_KEY,
 	DONE_KEY,
+	SEEN_KEY,
 	type BriefRequest,
+	autoOpenIsClaimed,
+	claimAutoOpen,
 	flagRead,
 	flagWrite,
 	getPageBrief,
 } from "./brief-bus";
-import { FLOW_SERVICES, flowForService } from "@/lib/data/question-flows";
+import { FLOW_SERVICES } from "@/lib/data/question-flows";
+import { serviceChoice } from "@/lib/data/ads-flow";
+import { looksLikeButton } from "./cta-dom";
 
 /** The destinations that mean "I want to talk to you". */
 const CTA_PATHS = new Set(["/contact", "/free-marketing-audit"]);
 
 /**
- * Does this control read as a button rather than a line of text?
+ * How long a page is read before the flow offers itself.
  *
- * Only buttons open the flow. A text link that says "Contact" — in the
- * navigation, in a paragraph, in a footer column — goes to the contact page,
- * because that is what a link is for and somebody reading their way to an
- * address should get the address.
- *
- * It is settled by what the thing actually looks like on screen rather than
- * by its class names, because the markup varies: some CTAs are a <Link>
- * wrapping a <Button>, others a <Link> wrapping a painted <span>, and the
- * class lists share nothing useful. Computed style is the one thing all of
- * them agree on, and it stays true if somebody restyles them later.
+ * Only pages with no flow of their own use it. A service page runs its own
+ * timer (BriefFlow) and claims the auto-open; this is for everything else.
  */
-function painted(el: Element): boolean {
-	const cs = window.getComputedStyle(el);
-	const bg = cs.backgroundColor;
-	const solid = !!bg && bg !== "transparent" && !/rgba\([^)]*,\s*0\s*\)/.test(bg);
-	const gradient = !!cs.backgroundImage && cs.backgroundImage !== "none";
-	if (!solid && !gradient) return false;
-	/* A pill, not a coloured band: rounded, and with room around the label.
-	   This is what keeps a painted section wrapper or a small icon dot from
-	   counting as a button. */
-	const radius = Number.parseFloat(cs.borderTopLeftRadius) || 0;
-	const padX = Number.parseFloat(cs.paddingLeft) || 0;
-	return radius >= 8 && padX >= 8;
-}
-
-export function looksLikeButton(el: Element): boolean {
-	if (el.tagName === "BUTTON" || el.getAttribute("role") === "button") return true;
-	if (el.querySelector("button")) return true;
-	if (painted(el)) return true;
-	for (const kid of el.querySelectorAll("*")) {
-		if (painted(kid)) return true;
-	}
-	return false;
-}
-
-/** Asked when the page itself says nothing about which service it is for. */
-const GENERAL_SERVICE = "digital-marketing";
+const AUTO_OPEN_MS = 5000;
 
 /**
  * Routes this host leaves alone entirely.
@@ -105,19 +77,26 @@ const GENERAL_SERVICE = "digital-marketing";
 const OWN_FLOW_PREFIX = "/lp/";
 
 /**
- * Longest service id that appears in the path.
+ * Longest service id that appears in the path, or nothing.
  *
  * Longest rather than first because the ids overlap: /google-ads-ppc-
  * management would otherwise be read as "google-ads" when "ppc-management"
  * is the better match, and a page about one service should ask about that
- * service. A page that names none of them gets the general set.
+ * service.
+ *
+ * Nothing, rather than a general fallback, when the path names none of them.
+ * The dialog treats a service it is handed as already answered and opens on
+ * the second question, so falling back to "digital-marketing" would decide
+ * on a homepage visitor’s behalf that they want the whole stack. Better to
+ * ask. It is checked against the dialog’s own first-choice list too, since a
+ * preset it cannot act on would be dropped on arrival anyway.
  */
 function serviceFromPath(pathname: string): string {
 	let best = "";
 	for (const id of FLOW_SERVICES) {
 		if (pathname.includes(id) && id.length > best.length) best = id;
 	}
-	return best || GENERAL_SERVICE;
+	return best && serviceChoice(best) ? best : "";
 }
 
 export function BriefFlowHost() {
@@ -136,8 +115,6 @@ export function BriefFlowHost() {
 		   apart from the console or a test. */
 		document.documentElement.dataset.briefReady = "1";
 	}, []);
-
-	const flow = useMemo(() => (req ? flowForService(req.service) : null), [req]);
 
 	/* A dialog opened from a CTA is a replacement for a page the visitor
 	   asked for, so dismissing it has to hand that page back. */
@@ -164,6 +141,88 @@ export function BriefFlowHost() {
 	useEffect(() => {
 		setReq(null);
 	}, [pathname]);
+
+	/*
+	 * The auto-open, for every page that has none of its own.
+	 *
+	 * Until now the flow opened by itself only where a template mounted a
+	 * BriefFlow: the service hubs, the money pages, the tier cells. The
+	 * homepage, /about, the blog, the academy, the calculators and the
+	 * country pages never asked anybody anything unless they clicked a CTA.
+	 * This asks them, with the same questions, once per session.
+	 *
+	 * The claim is read when the timer fires rather than when it is armed.
+	 * BriefFlow claims from an effect a render later than this one, so
+	 * claiming here first would win a race it ought to lose and replace a
+	 * page’s own service-specific timer with this one.
+	 */
+	useEffect(() => {
+		if (!ready) return;
+		if (pathname.startsWith(OWN_FLOW_PREFIX)) return;
+		if (flagRead(SEEN_KEY) || flagRead(DONE_KEY)) return;
+
+		const open = () => {
+			/* Somebody else owns the auto-open on this page. */
+			if (autoOpenIsClaimed()) return;
+			claimAutoOpen();
+			flagWrite(SEEN_KEY);
+			setReq(
+				(current) =>
+					current ?? {
+						service: serviceFromPath(window.location.pathname),
+						source: "site-brief-auto",
+					},
+			);
+		};
+
+		/* A link can land somebody straight in it: ?brief=1 or #brief. Read
+		   off window.location so the page itself stays statically cacheable. */
+		try {
+			const url = new URL(window.location.href);
+			if (url.searchParams.get("brief") === "1" || window.location.hash === "#brief") {
+				open();
+				return;
+			}
+		} catch {
+			/* Unparseable URL. Fall through to the timer. */
+		}
+
+		let timer = 0;
+		const arm = () => {
+			window.clearTimeout(timer);
+			timer = window.setTimeout(() => {
+				/*
+				 * Two late checks, because the delay is long enough for the
+				 * situation to have changed since it was armed. A dialog must
+				 * not appear over a tab nobody is looking at, and it must not
+				 * take the keyboard from somebody already typing in a form.
+				 */
+				if (document.visibilityState !== "visible") return;
+				const active = document.activeElement;
+				if (
+					active instanceof HTMLInputElement ||
+					active instanceof HTMLTextAreaElement ||
+					active instanceof HTMLSelectElement
+				) {
+					return;
+				}
+				open();
+			}, AUTO_OPEN_MS);
+		};
+
+		/* Count from the moment the tab is actually being read, so a page
+		   opened in a background tab does not spend its delay unseen. */
+		if (document.visibilityState === "visible") arm();
+		const onVisible = () => {
+			if (document.visibilityState === "visible") arm();
+			else window.clearTimeout(timer);
+		};
+		document.addEventListener("visibilitychange", onVisible);
+		return () => {
+			window.clearTimeout(timer);
+			document.removeEventListener("visibilitychange", onVisible);
+		};
+	}, [ready, pathname]);
 
 	/* The CTAs. */
 	useEffect(() => {
@@ -215,8 +274,6 @@ export function BriefFlowHost() {
 			/* Already sent a brief, or already shut one of these — let the
 			   link do what it says. */
 			if (flagRead(DONE_KEY) || flagRead(CTA_OFF_KEY)) return;
-			/* Nothing to ask about: better a working link than an empty box. */
-			if (!flowForService(service)) return;
 
 			/*
 			 * Stopping propagation as well as the default, because next/link
@@ -235,9 +292,12 @@ export function BriefFlowHost() {
 		return () => document.removeEventListener("click", onClick, true);
 	}, []);
 
-	if (!ready || !req || !flow) return null;
+	if (!ready || !req) return null;
 
-	return <FlowModal flow={flow} source={req.source} onClose={close} />;
+	/* A service the page named is treated as answered, so the dialog opens on
+	   the second question. Nothing named means the picker, which is the right
+	   first question for a homepage or a blog post. */
+	return <AdsModal source={req.source} preset={req.service || undefined} onClose={close} />;
 }
 
 export default BriefFlowHost;

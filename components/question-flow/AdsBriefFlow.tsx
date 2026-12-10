@@ -46,7 +46,7 @@ import {
 } from "@/lib/data/ads-flow";
 import { submitFlowLead } from "@/lib/lead-api";
 import { claimAutoOpen } from "./brief-bus";
-import { looksLikeButton } from "./BriefFlowHost";
+import { looksLikeButton } from "./cta-dom";
 
 /* ─────────────────────────────── the bus ─────────────────────────────── */
 
@@ -99,6 +99,22 @@ const flagWrite = (key: string) => {
  */
 const CONSENT_LINE =
 	"We pass your brief to up to 4 vetted specialist agencies who cover your area, and one of them may call or email you about it. Your number is never published.";
+
+/**
+ * What the rail carries while somebody answers.
+ *
+ * The same three figures the landing page states, not a second set written
+ * for the dialog: a number that disagrees with the page it opened over is
+ * worse than no number. They are here because a brief is a cold ask, and
+ * the panel is the one place the visitor cannot scroll away from them.
+ */
+const RAIL_PROOF: { figure: string; label: string }[] = [
+	{ figure: "₹235 Cr+", label: "Ad spend managed" },
+	{ figure: "650+", label: "Brands scaled" },
+	{ figure: "12+", label: "Countries" },
+	/* Singular, and deliberately so. One brand from the show, not a roster. */
+	{ figure: "Shark Tank", label: "India brand scaled" },
+];
 
 const WHATSAPP =
 	"https://wa.me/919901450425?text=Hi%20Frameleads%2C%20following%20up%20on%20the%20brief%20I%20just%20sent";
@@ -307,7 +323,12 @@ export function AdsBriefFlow({ source, autoOpenAfterMs = 8000 }: AdsBriefFlowPro
 
 /* ────────────────────────────── the dialog ───────────────────────────── */
 
-function AdsModal({
+/**
+ * The dialog itself, exported because it is now the only one on the site.
+ * BriefFlowHost renders it for every page outside /lp/, so a visitor meets
+ * the same questions whether they arrived on an ad or on a blog post.
+ */
+export function AdsModal({
 	source,
 	preset,
 	onClose,
@@ -357,22 +378,69 @@ function AdsModal({
 		step.kind === "q" ? plan.questions[step.at] : undefined;
 
 	/*
-	 * The counter shows the position only, never "of N".
+	 * Progress is a bar and nothing else. No number is shown.
 	 *
-	 * It used to read "Question 1 of 9". The total is not knowable before a
-	 * service is picked, so that nine was the commonest path's count standing
-	 * in for every path, and it changed under the visitor the moment they
-	 * answered. A number that moves is worse than no number, and the bar
-	 * already carries the sense of progress.
+	 * It read "Question 1 of 9", then "Question 1". Both were wrong in the
+	 * same way: a position invites "out of how many?", and the honest answer
+	 * is not knowable until a service is picked and changes again with every
+	 * branch. The bar carries movement without claiming a total, and nothing
+	 * in the panel counts at the visitor any more.
 	 *
-	 * `barTotal` is the bar's denominator and does include the contact step,
-	 * because the bar has to reach its end when somebody finishes. It still
-	 * takes the estimate before a service is chosen: the real list is one
-	 * question long at that point, and a bar sitting at half way on the first
-	 * question would be telling an obvious lie.
+	 * `barTotal` survives as the bar's denominator and for the ARIA values,
+	 * where a range is required. It includes the contact step so the bar can
+	 * reach its end, and takes the estimate before a service is chosen: the
+	 * real list is one question long at that point, and a bar sitting at half
+	 * way on the first question would be telling an obvious lie.
 	 */
 	const barTotal = plan.choice ? plan.questions.length + 1 : 10;
 	const reached = step.kind === "q" ? step.at + 1 : barTotal;
+	const pct = step.kind === "done" ? 100 : Math.min(100, (reached / barTotal) * 100);
+
+	/* What the rail says we are doing. Never a position in a list. */
+	const stage =
+		step.kind === "done"
+			? "Brief sent"
+			: step.kind === "contact"
+				? "Last step. Where to reach you."
+				: plan.choice
+					? plan.choice.label
+					: "Takes about a minute";
+
+	/*
+	 * The rail reads back what has been chosen, rather than repeating one
+	 * sentence the whole way down.
+	 *
+	 * The static line was written for the first question and was still there
+	 * on the seventh, by which point it was telling somebody who had already
+	 * said "paid advertising, e-commerce, ₹2 lakh a month" that we would like
+	 * to know what they need. Echoing the last answer is also a check: a
+	 * mis-tap is visible in the rail before the brief is sent.
+	 */
+	const answered: { id: string; value: string }[] = [];
+	if (plan.choice) answered.push({ id: "service", value: plan.choice.label });
+	{
+		/* Up to the question being asked, or all of them once the questions
+		   are behind us. The question in front of them is not an answer. */
+		const upto = step.kind === "q" ? step.at : plan.questions.length;
+		for (let i = 0; i < upto; i += 1) {
+			const q = plan.questions[i];
+			if (!q || q.id === "service") continue;
+			const picked = q.options.find((o) => o.value === answers[q.id]);
+			if (picked) answered.push({ id: q.id, value: picked.label });
+		}
+	}
+	/* The three most recent. The rail is a column on a laptop, not a
+	   transcript, and the older answers are a scroll away in the flow. */
+	const recent = answered.slice(-3);
+
+	const railLine =
+		step.kind === "done"
+			? "That is everything. Someone who works on exactly this will pick it up."
+			: step.kind === "contact"
+				? "The brief is written. This is only where we send the answer."
+				: plan.choice
+					? "Every answer narrows it. The sharper the brief, the sharper what comes back."
+					: "Tell us what you need. We come back with who would run it, what it takes and what it costs.";
 
 	/* Mount only. Re-running this on every state change would pull focus out
 	   of whatever field somebody is typing in. */
@@ -512,7 +580,7 @@ function AdsModal({
 		   number as readily as an Indian one, so it checks that there are
 		   enough digits to be a phone number and nothing more. */
 		if (trimmed.phone.replace(/\D/g, "").length < 8) {
-			setError("That phone number looks too short — please check it.");
+			setError("That phone number looks too short. Please check it.");
 			return;
 		}
 		if (!answers.service) {
@@ -554,14 +622,14 @@ function AdsModal({
 		"text-[11px] font-normal normal-case tracking-normal text-[#131210]/40";
 
 	const heading =
-		"text-[24px] font-semibold leading-[1.05] tracking-[-0.03em] text-[#131210] sm:text-[30px]";
+		"text-[26px] font-semibold leading-[1.04] tracking-[-0.035em] text-[#131210] sm:text-[34px]";
 
 	/* Rendered into <body> rather than where it was written: the sections on
 	   this page create their own stacking contexts, and a dialog written
 	   inside one is sealed into it — no z-index is high enough from in there. */
 	return createPortal(
 		<div
-			className="fixed inset-0 z-[300] flex items-end justify-center overflow-y-auto bg-[#131210]/75 p-0 sm:items-center sm:p-6"
+			className="fixed inset-0 z-[300] flex items-end justify-center overflow-y-auto bg-[#131210]/80 p-0 sm:items-center sm:p-6"
 			onMouseDown={(e) => e.target === e.currentTarget && tryClose()}
 			role="dialog"
 			aria-modal="true"
@@ -570,305 +638,367 @@ function AdsModal({
 			<div
 				ref={box}
 				tabIndex={-1}
-				className="relative flex max-h-[92vh] w-full max-w-[620px] flex-col overflow-hidden bg-[#F4F1EA] outline-none"
+				className="relative flex max-h-[94vh] w-full max-w-[880px] flex-col overflow-hidden bg-[#F4F1EA] outline-none sm:max-h-[86vh] sm:flex-row"
 			>
-				{/* The header is a dark band so the panel reads as a product
-				    surface rather than a browser alert, and so the progress bar
-				    has something to sit against. */}
-				<div className="relative shrink-0 bg-[#131210] px-5 pb-5 pt-5 sm:px-7 sm:pt-6">
-					<div className="relative flex items-start justify-between gap-4">
-						<div>
-							<div className="flex items-center gap-2">
-								<span className="h-2 w-2 bg-[#FF5A1F]" aria-hidden />
-								<span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#FF5A1F]">
-									{plan.choice ? plan.choice.label : "Frameleads"}
-								</span>
-							</div>
-							<p className="mt-2 text-[12.5px] text-[#F4F1EA]/55">
-								{step.kind === "done"
-									? "Brief sent"
-									: step.kind === "contact"
-										? "Last step — where to reach you"
-										: `Question ${reached}${plan.choice ? "" : " · about a minute"}`}
-							</p>
-						</div>
-						<button
-							type="button"
-							onClick={tryClose}
-							aria-label="Close"
-							className="-mr-1.5 -mt-1.5 flex h-9 w-9 shrink-0 items-center justify-center text-[17px] leading-none text-[#F4F1EA]/55 transition-colors hover:text-[#FF5A1F]"
-						>
-							✕
-						</button>
-					</div>
+				{/* The progress hairline runs the full width of the panel, above
+				    both columns, so it reads as the state of the whole thing
+				    rather than a detail of the header it used to live in. */}
+				<div
+					className="absolute inset-x-0 top-0 z-20 h-[3px] bg-[#131210]/10"
+					role="progressbar"
+					aria-valuemin={0}
+					aria-valuemax={barTotal}
+					aria-valuenow={reached}
+				>
+					<div
+						className="h-full bg-[#FF5A1F] transition-[width] duration-500 ease-out"
+						style={{ width: `${pct}%` }}
+					/>
+				</div>
 
-					{step.kind !== "done" ? (
-						<div
-							className="relative mt-5 h-[3px] w-full overflow-hidden bg-[#F4F1EA]/15"
-							role="progressbar"
-							aria-valuemin={0}
-							aria-valuemax={barTotal}
-							aria-valuenow={reached}
-						>
-							<div
-								className="h-full bg-[#FF5A1F] transition-[width] duration-500 ease-out"
-								style={{ width: `${Math.min(100, (reached / barTotal) * 100)}%` }}
-							/>
+				{/*
+				 * The rail.
+				 *
+				 * The old header was a dark band across the top carrying a
+				 * counter and nothing else, which made the panel read as a
+				 * form with a progress meter bolted on. Standing it up as a
+				 * column gives the ink somewhere to live, keeps the reason to
+				 * answer in view the whole way down, and leaves the question
+				 * itself alone on clean paper.
+				 *
+				 * On a phone it lies back down as a strip: a 244px column
+				 * beside a question is most of a phone screen.
+				 */}
+				<aside className="relative z-10 flex shrink-0 items-center gap-3 bg-[#131210] px-5 pb-4 pt-5 sm:w-[244px] sm:flex-col sm:items-stretch sm:gap-0 sm:px-7 sm:pb-8 sm:pt-9">
+					<span className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#F4F1EA]">
+						Frameleads
+					</span>
+
+					<p className="mt-5 hidden text-[15px] leading-[1.45] tracking-[-0.01em] text-[#F4F1EA] sm:block">
+						{railLine}
+					</p>
+
+					{/* On a phone this is the only thing that moves, so it always
+					    shows. On a laptop the readback below says the same thing
+					    better, and two copies of "Paid advertising" one above the
+					    other is just noise. */}
+					<p
+						className={`ml-auto text-right text-[12px] leading-snug text-[#F4F1EA]/50 sm:ml-0 sm:mt-3 sm:text-left sm:text-[12.5px] ${
+							recent.length ? "sm:hidden" : ""
+						}`}
+					>
+						{stage}
+					</p>
+
+					{/*
+					 * What they have said so far.
+					 *
+					 * The answers alone, without the questions they answered:
+					 * "Paid advertising / E-commerce / ₹2L to ₹5L a month" is
+					 * legible on its own, and the question text is a sentence
+					 * that would not fit a 244px column anyway.
+					 */}
+					{recent.length ? (
+						<div className="mt-6 hidden sm:block">
+							<span className="block text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#F4F1EA]/35">
+								Your brief so far
+							</span>
+							<ul className="mt-2.5 grid gap-1.5">
+								{recent.map((r) => (
+									<li
+										key={r.id}
+										className="flex gap-2 text-[13px] leading-snug text-[#F4F1EA]"
+									>
+										<span aria-hidden className="mt-[7px] h-[3px] w-[3px] shrink-0 bg-[#FF5A1F]" />
+										<span className="min-w-0">{r.value}</span>
+									</li>
+								))}
+							</ul>
 						</div>
 					) : null}
-				</div>
+
+					{/* Bottom of the rail on desktop, and not on a phone, where
+					    the strip is four lines tall and this would own it. */}
+					<ul className="mt-auto hidden gap-0 pt-8 sm:grid">
+						{RAIL_PROOF.map((r) => (
+							<li
+								key={r.label}
+								className="border-t border-[#F4F1EA]/15 py-2.5 first:border-t-0 first:pt-0"
+							>
+								<span className="block text-[15px] font-semibold leading-none tracking-[-0.02em] text-[#FF5A1F]">
+									{r.figure}
+								</span>
+								<span className="mt-1 block text-[11.5px] leading-snug text-[#F4F1EA]/45">
+									{r.label}
+								</span>
+							</li>
+						))}
+					</ul>
+				</aside>
+
+				{/* The paper. */}
+				<div className="relative flex min-w-0 flex-1 flex-col">
+					<button
+						type="button"
+						onClick={tryClose}
+						aria-label="Close"
+						className="absolute right-2.5 top-2.5 z-20 flex h-9 w-9 items-center justify-center text-[16px] leading-none text-[#131210]/40 transition-colors hover:text-[#FF5A1F] sm:right-3.5 sm:top-3.5"
+					>
+						✕
+					</button>
 
 				{/* Only this scrolls. The header carries the close button and the
 				    progress bar, and a thirteen-band budget question is taller
 				    than a laptop viewport — scrolling the whole panel would put
 				    the way out off the top of the screen. */}
-				<div className="flex-1 overflow-y-auto overscroll-contain px-5 pb-6 pt-5 sm:px-7 sm:pb-7 sm:pt-6">
-					{leaving ? (
-						<div>
-							<h2 id="fl-ads-heading" className={heading}>
-								Leave without finishing?
-							</h2>
-							<p className="mt-2.5 text-[14.5px] leading-relaxed text-[#131210]/65">
-								Nothing has been sent, and what you have answered is not saved. You
-								would be starting again.
-							</p>
-							<div className="mt-5 flex flex-wrap items-center gap-3">
-								<button
-									type="button"
-									ref={keep}
-									onClick={() => setLeaving(false)}
-									className="inline-flex items-center gap-2 bg-[#131210] px-6 py-3 text-[13px] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#FF5A1F]"
+					<div className="flex-1 overflow-y-auto overscroll-contain px-5 pb-7 pr-12 pt-6 sm:px-9 sm:pb-9 sm:pr-14 sm:pt-10">
+						{leaving ? (
+							<div>
+								<h2 id="fl-ads-heading" className={heading}>
+									Leave without finishing?
+								</h2>
+								<p className="mt-2.5 text-[14.5px] leading-relaxed text-[#131210]/65">
+									Nothing has been sent, and what you have answered is not saved. You
+									would be starting again.
+								</p>
+								<div className="mt-5 flex flex-wrap items-center gap-3">
+									<button
+										type="button"
+										ref={keep}
+										onClick={() => setLeaving(false)}
+										className="inline-flex items-center gap-2 bg-[#131210] px-6 py-3 text-[13px] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#FF5A1F]"
+									>
+										Keep going
+									</button>
+									<button
+										type="button"
+										onClick={onClose}
+										className="text-[13px] font-semibold text-[#131210]/55 underline decoration-[#131210]/25 underline-offset-4 hover:text-[#FF5A1F]"
+									>
+										Leave
+									</button>
+								</div>
+							</div>
+						) : null}
+
+						{!leaving && step.kind === "q" && current ? (
+							<div>
+								<h2 id="fl-ads-heading" className={heading}>
+									{current.label}
+								</h2>
+								{current.help ? (
+									<p className="mt-2 text-[13.5px] leading-relaxed text-[#131210]/65">
+										{current.help}
+									</p>
+								) : null}
+								<Options
+									question={current}
+									chosen={answers[current.id]}
+									expanded={!!expanded[current.id]}
+									onExpand={() => setExpanded((x) => ({ ...x, [current.id]: true }))}
+									onPick={pick}
+								/>
+							</div>
+						) : null}
+
+						{!leaving && step.kind === "contact" ? (
+							<div>
+								<h2 id="fl-ads-heading" className={heading}>
+									Where should we reach you?
+								</h2>
+								<p className="mt-2 text-[13.5px] leading-relaxed text-[#131210]/65">
+									Your brief is ready. This is the only part we cannot work without.
+								</p>
+								<form onSubmit={send} className="mt-5 grid gap-3.5 sm:grid-cols-2">
+									<label className="flex flex-col gap-1.5">
+										<span className={fieldLabel}>
+											Name <span className="text-[#FF5A1F]">*</span>
+										</span>
+										<input
+											className={field}
+											value={contact.name}
+											onChange={(e) => setContact({ ...contact, name: e.target.value })}
+											required
+											disabled={busy}
+											autoComplete="name"
+											placeholder="Your full name"
+										/>
+									</label>
+									<label className="flex flex-col gap-1.5">
+										<span className={fieldLabel}>
+											Phone <span className="text-[#FF5A1F]">*</span>
+										</span>
+										<input
+											className={field}
+											value={contact.phone}
+											onChange={(e) => setContact({ ...contact, phone: e.target.value })}
+											required
+											disabled={busy}
+											inputMode="tel"
+											autoComplete="tel"
+											placeholder="+91 98450 12233"
+										/>
+									</label>
+									<label className="flex flex-col gap-1.5">
+										<span className={fieldLabel}>
+											Email <span className="text-[#FF5A1F]">*</span>
+										</span>
+										<input
+											className={field}
+											type="email"
+											value={contact.email}
+											onChange={(e) => setContact({ ...contact, email: e.target.value })}
+											required
+											disabled={busy}
+											autoComplete="email"
+											placeholder="you@yourcompany.com"
+										/>
+									</label>
+									<label className="flex flex-col gap-1.5">
+										<span className={fieldLabel}>
+											City <span className="text-[#FF5A1F]">*</span>
+										</span>
+										<input
+											className={field}
+											value={contact.city}
+											onChange={(e) => setContact({ ...contact, city: e.target.value })}
+											required
+											disabled={busy}
+											autoComplete="address-level2"
+											placeholder="Bengaluru"
+										/>
+									</label>
+									<label className="flex flex-col gap-1.5">
+										<span className={fieldLabel}>
+											Company <span className={optional}>(optional)</span>
+										</span>
+										<input
+											className={field}
+											value={contact.company}
+											onChange={(e) => setContact({ ...contact, company: e.target.value })}
+											disabled={busy}
+											autoComplete="organization"
+											placeholder="Your company name"
+										/>
+									</label>
+									<label className="flex flex-col gap-1.5">
+										<span className={fieldLabel}>
+											Website <span className={optional}>(optional)</span>
+										</span>
+										<input
+											className={field}
+											value={contact.website}
+											onChange={(e) => setContact({ ...contact, website: e.target.value })}
+											disabled={busy}
+											autoComplete="url"
+											placeholder="yourcompany.com"
+										/>
+									</label>
+									<label className="flex flex-col gap-1.5 sm:col-span-2">
+										<span className={fieldLabel}>
+											{GOAL_FIELD.label} <span className={optional}>(optional)</span>
+										</span>
+										<textarea
+											className={field}
+											value={contact.goal}
+											onChange={(e) => setContact({ ...contact, goal: e.target.value })}
+											disabled={busy}
+											rows={3}
+											placeholder={GOAL_FIELD.placeholder}
+										/>
+									</label>
+
+									{/* Honeypot — hidden from real users, irresistible to bots. */}
+									<label className="sr-only" aria-hidden="true">
+										Leave this field empty
+										<input
+											type="text"
+											tabIndex={-1}
+											value={hp}
+											onChange={(e) => setHp(e.target.value)}
+											autoComplete="off"
+										/>
+									</label>
+
+									{error ? (
+										<div
+											role="alert"
+											className="border-l-2 border-[#FF5A1F] bg-[#FF5A1F]/10 px-3.5 py-2.5 text-[13.5px] text-[#131210] sm:col-span-2"
+										>
+											{error}
+										</div>
+									) : null}
+
+									{/* The disclosure, immediately above the button that acts on it. */}
+									<p className="text-[11.5px] leading-relaxed text-[#131210]/55 sm:col-span-2">
+										{CONSENT_LINE}
+									</p>
+
+									<div className="sm:col-span-2">
+										<button
+											type="submit"
+											disabled={busy}
+											className="inline-flex w-full items-center justify-center gap-2 bg-[#FF5A1F] px-6 py-4 text-[14px] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#131210] disabled:cursor-not-allowed disabled:opacity-60"
+											style={{ color: "#fff" }}
+										>
+											{busy ? "Sending…" : "Send my brief"}
+											{!busy && <span aria-hidden>→</span>}
+										</button>
+									</div>
+								</form>
+							</div>
+						) : null}
+
+						{!leaving && step.kind === "done" ? (
+							<div>
+								<span
+									aria-hidden
+									className="flex h-12 w-12 items-center justify-center bg-[#FF5A1F] text-[22px] text-white"
 								>
-									Keep going
-								</button>
+									✓
+								</span>
+								<h2 id="fl-ads-heading" className={`mt-3.5 ${heading}`}>
+									Your brief is in.
+								</h2>
+								<p className="mt-2.5 text-[14.5px] leading-relaxed text-[#131210]/65">
+									Specialists who work on exactly this will be in touch, usually within
+									one business day. In a hurry?{" "}
+									<a
+										href={WHATSAPP}
+										target="_blank"
+										rel="noopener noreferrer"
+										className="font-semibold text-[#FF5A1F] underline decoration-[#FF5A1F]/40 decoration-2 underline-offset-4 hover:decoration-[#FF5A1F]"
+									>
+										WhatsApp us
+									</a>{" "}
+									and we will move it up the queue.
+								</p>
+								<p className="mt-4 text-[11.5px] tabular-nums text-[#131210]/45">
+									Reference: {step.leadId}
+								</p>
 								<button
 									type="button"
 									onClick={onClose}
-									className="text-[13px] font-semibold text-[#131210]/55 underline decoration-[#131210]/25 underline-offset-4 hover:text-[#FF5A1F]"
+									className="mt-6 inline-flex items-center justify-center bg-[#131210] px-6 py-3 text-[13px] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#FF5A1F]"
+									style={{ color: "#fff" }}
 								>
-									Leave
+									Done
 								</button>
 							</div>
-						</div>
-					) : null}
+						) : null}
 
-					{!leaving && step.kind === "q" && current ? (
-						<div>
-							<h2 id="fl-ads-heading" className={heading}>
-								{current.label}
-							</h2>
-							{current.help ? (
-								<p className="mt-2 text-[13.5px] leading-relaxed text-[#131210]/65">
-									{current.help}
-								</p>
-							) : null}
-							<Options
-								question={current}
-								chosen={answers[current.id]}
-								expanded={!!expanded[current.id]}
-								onExpand={() => setExpanded((x) => ({ ...x, [current.id]: true }))}
-								onPick={pick}
-							/>
-						</div>
-					) : null}
-
-					{!leaving && step.kind === "contact" ? (
-						<div>
-							<h2 id="fl-ads-heading" className={heading}>
-								Where should we reach you?
-							</h2>
-							<p className="mt-2 text-[13.5px] leading-relaxed text-[#131210]/65">
-								Your brief is ready. This is the only part we cannot work without.
-							</p>
-							<form onSubmit={send} className="mt-5 grid gap-3.5 sm:grid-cols-2">
-								<label className="flex flex-col gap-1.5">
-									<span className={fieldLabel}>
-										Name <span className="text-[#FF5A1F]">*</span>
-									</span>
-									<input
-										className={field}
-										value={contact.name}
-										onChange={(e) => setContact({ ...contact, name: e.target.value })}
-										required
-										disabled={busy}
-										autoComplete="name"
-										placeholder="Your full name"
-									/>
-								</label>
-								<label className="flex flex-col gap-1.5">
-									<span className={fieldLabel}>
-										Phone <span className="text-[#FF5A1F]">*</span>
-									</span>
-									<input
-										className={field}
-										value={contact.phone}
-										onChange={(e) => setContact({ ...contact, phone: e.target.value })}
-										required
-										disabled={busy}
-										inputMode="tel"
-										autoComplete="tel"
-										placeholder="+91 98450 12233"
-									/>
-								</label>
-								<label className="flex flex-col gap-1.5">
-									<span className={fieldLabel}>
-										Email <span className="text-[#FF5A1F]">*</span>
-									</span>
-									<input
-										className={field}
-										type="email"
-										value={contact.email}
-										onChange={(e) => setContact({ ...contact, email: e.target.value })}
-										required
-										disabled={busy}
-										autoComplete="email"
-										placeholder="you@yourcompany.com"
-									/>
-								</label>
-								<label className="flex flex-col gap-1.5">
-									<span className={fieldLabel}>
-										City <span className="text-[#FF5A1F]">*</span>
-									</span>
-									<input
-										className={field}
-										value={contact.city}
-										onChange={(e) => setContact({ ...contact, city: e.target.value })}
-										required
-										disabled={busy}
-										autoComplete="address-level2"
-										placeholder="Bengaluru"
-									/>
-								</label>
-								<label className="flex flex-col gap-1.5">
-									<span className={fieldLabel}>
-										Company <span className={optional}>(optional)</span>
-									</span>
-									<input
-										className={field}
-										value={contact.company}
-										onChange={(e) => setContact({ ...contact, company: e.target.value })}
-										disabled={busy}
-										autoComplete="organization"
-										placeholder="Your company name"
-									/>
-								</label>
-								<label className="flex flex-col gap-1.5">
-									<span className={fieldLabel}>
-										Website <span className={optional}>(optional)</span>
-									</span>
-									<input
-										className={field}
-										value={contact.website}
-										onChange={(e) => setContact({ ...contact, website: e.target.value })}
-										disabled={busy}
-										autoComplete="url"
-										placeholder="yourcompany.com"
-									/>
-								</label>
-								<label className="flex flex-col gap-1.5 sm:col-span-2">
-									<span className={fieldLabel}>
-										{GOAL_FIELD.label} <span className={optional}>(optional)</span>
-									</span>
-									<textarea
-										className={field}
-										value={contact.goal}
-										onChange={(e) => setContact({ ...contact, goal: e.target.value })}
-										disabled={busy}
-										rows={3}
-										placeholder={GOAL_FIELD.placeholder}
-									/>
-								</label>
-
-								{/* Honeypot — hidden from real users, irresistible to bots. */}
-								<label className="sr-only" aria-hidden="true">
-									Leave this field empty
-									<input
-										type="text"
-										tabIndex={-1}
-										value={hp}
-										onChange={(e) => setHp(e.target.value)}
-										autoComplete="off"
-									/>
-								</label>
-
-								{error ? (
-									<div
-										role="alert"
-										className="border-l-2 border-[#FF5A1F] bg-[#FF5A1F]/10 px-3.5 py-2.5 text-[13.5px] text-[#131210] sm:col-span-2"
-									>
-										{error}
-									</div>
-								) : null}
-
-								{/* The disclosure, immediately above the button that acts on it. */}
-								<p className="text-[11.5px] leading-relaxed text-[#131210]/55 sm:col-span-2">
-									{CONSENT_LINE}
-								</p>
-
-								<div className="sm:col-span-2">
-									<button
-										type="submit"
-										disabled={busy}
-										className="inline-flex w-full items-center justify-center gap-2 bg-[#FF5A1F] px-6 py-4 text-[14px] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#131210] disabled:cursor-not-allowed disabled:opacity-60"
-										style={{ color: "#fff" }}
-									>
-										{busy ? "Sending…" : "Send my brief"}
-										{!busy && <span aria-hidden>→</span>}
-									</button>
-								</div>
-							</form>
-						</div>
-					) : null}
-
-					{!leaving && step.kind === "done" ? (
-						<div>
-							<span
-								aria-hidden
-								className="flex h-12 w-12 items-center justify-center bg-[#FF5A1F] text-[22px] text-white"
-							>
-								✓
-							</span>
-							<h2 id="fl-ads-heading" className={`mt-3.5 ${heading}`}>
-								Got it — your brief is in.
-							</h2>
-							<p className="mt-2.5 text-[14.5px] leading-relaxed text-[#131210]/65">
-								Specialists who work on exactly this will be in touch, usually within
-								one business day. In a hurry?{" "}
-								<a
-									href={WHATSAPP}
-									target="_blank"
-									rel="noopener noreferrer"
-									className="font-semibold text-[#FF5A1F] underline decoration-[#FF5A1F]/40 decoration-2 underline-offset-4 hover:decoration-[#FF5A1F]"
+						{!leaving && step.kind !== "done" && canBack ? (
+							<div className="mt-5">
+								<button
+									type="button"
+									onClick={back}
+									className="text-[13px] font-semibold text-[#131210]/55 transition-colors hover:text-[#FF5A1F]"
 								>
-									WhatsApp us
-								</a>{" "}
-								and we will move it up the queue.
-							</p>
-							<p className="mt-4 text-[11.5px] tabular-nums text-[#131210]/45">
-								Reference: {step.leadId}
-							</p>
-							<button
-								type="button"
-								onClick={onClose}
-								className="mt-6 inline-flex items-center justify-center bg-[#131210] px-6 py-3 text-[13px] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#FF5A1F]"
-								style={{ color: "#fff" }}
-							>
-								Done
-							</button>
-						</div>
-					) : null}
-
-					{!leaving && step.kind !== "done" && canBack ? (
-						<div className="mt-6 border-t border-[#131210]/12 pt-4">
-							<button
-								type="button"
-								onClick={back}
-								className="text-[13px] font-semibold text-[#131210]/55 transition-colors hover:text-[#FF5A1F]"
-							>
-								← Back
-							</button>
-						</div>
-					) : null}
+									← Back
+								</button>
+							</div>
+						) : null}
+					</div>
 				</div>
 			</div>
 		</div>,
@@ -881,9 +1011,20 @@ function AdsModal({
 /**
  * One question's options.
  *
- * Long lists start collapsed — see FlowOption.more. Sixteen industries or
- * fifteen services in one column is a wall somebody scrolls past rather than
- * reads, and the eight that matter most are enough for nearly everybody.
+ * Rows on ruled paper rather than a stack of cards. The card version put a
+ * border, a fill and a numbered chip around every line, so a fifteen-item
+ * service list read as fifteen objects to be compared instead of a list to
+ * be scanned, and the numbers counted at somebody who had been told the
+ * flow was short.
+ *
+ * The number keys still pick an option — see the keydown handler in AdsModal.
+ * They are no longer printed. A shortcut worth showing is one somebody uses
+ * twice; this one is used at most once per question, and paying for it with
+ * a chip on every row of every question was a bad trade.
+ *
+ * Long lists still start collapsed — see FlowOption.more. Sixteen industries
+ * in one column is a wall somebody scrolls past rather than reads, and the
+ * eight that matter most are enough for nearly everybody.
  */
 function Options({
 	question,
@@ -902,35 +1043,34 @@ function Options({
 	const shown = question.options.filter((o) => !o.more || expanded);
 
 	return (
-		<div className="mt-5">
-			<div className="grid gap-2">
-				{shown.map((o, i) => {
+		<div className="mt-7">
+			<div className="border-t border-[#131210]/12">
+				{shown.map((o) => {
 					const on = chosen === o.value;
 					return (
 						<button
 							key={o.value}
 							type="button"
 							onClick={() => onPick(o.value)}
-							className={`group relative flex w-full items-center gap-4 border px-4 py-3.5 text-left transition-colors duration-150 ${
-								on
-									? "border-[#FF5A1F] bg-[#FF5A1F]/10"
-									: "border-[#131210]/15 bg-white hover:border-[#FF5A1F] hover:bg-[#FF5A1F]/[0.06]"
+							className={`group relative flex w-full items-center gap-4 border-b border-[#131210]/12 py-3.5 pl-4 pr-3 text-left transition-colors duration-150 ${
+								on ? "bg-[#FF5A1F]/[0.09]" : "hover:bg-[#131210]/[0.045]"
 							}`}
 						>
-							{/* The number is the keyboard shortcut, shown so it is
-							    discoverable rather than a secret. */}
+							{/* The marker: the chosen row keeps it, a hovered row
+							    borrows it. It is the whole of the selected state,
+							    which is why the row itself can stay quiet. */}
 							<span
 								aria-hidden
-								className={`flex h-6 w-6 shrink-0 items-center justify-center text-[11.5px] font-semibold tabular-nums transition-colors ${
-									on
-										? "bg-[#FF5A1F] text-white"
-										: "bg-[#131210]/[0.07] text-[#131210]/50 group-hover:bg-[#FF5A1F] group-hover:text-white"
+								className={`absolute left-0 top-0 h-full w-[3px] transition-colors duration-150 ${
+									on ? "bg-[#FF5A1F]" : "bg-transparent group-hover:bg-[#FF5A1F]"
 								}`}
-							>
-								{i + 1}
-							</span>
+							/>
 							<span className="min-w-0 flex-1">
-								<span className="block text-[15px] font-medium leading-snug text-[#131210]">
+								<span
+									className={`block text-[15.5px] leading-snug tracking-[-0.01em] transition-colors ${
+										on ? "font-semibold text-[#131210]" : "font-medium text-[#131210]"
+									}`}
+								>
 									{o.label}
 								</span>
 								{o.hint ? (
@@ -941,8 +1081,10 @@ function Options({
 							</span>
 							<span
 								aria-hidden
-								className={`shrink-0 text-[15px] text-[#FF5A1F] transition-all ${
-									on ? "opacity-100" : "-translate-x-1 opacity-0 group-hover:translate-x-0 group-hover:opacity-100"
+								className={`shrink-0 text-[15px] text-[#FF5A1F] transition-all duration-150 ${
+									on
+										? "opacity-100"
+										: "-translate-x-1.5 opacity-0 group-hover:translate-x-0 group-hover:opacity-100"
 								}`}
 							>
 								→
@@ -956,9 +1098,12 @@ function Options({
 				<button
 					type="button"
 					onClick={onExpand}
-					className="mt-4 text-[13px] font-semibold text-[#131210]/60 underline decoration-[#131210]/25 underline-offset-4 transition-colors hover:text-[#FF5A1F]"
+					className="mt-5 inline-flex items-center gap-1.5 text-[12.5px] font-semibold uppercase tracking-[0.1em] text-[#131210]/55 transition-colors hover:text-[#FF5A1F]"
 				>
 					Show {hidden} more
+					<span aria-hidden className="text-[14px] leading-none">
+						+
+					</span>
 				</button>
 			) : null}
 		</div>

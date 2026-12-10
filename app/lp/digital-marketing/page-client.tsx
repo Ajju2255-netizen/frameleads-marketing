@@ -248,6 +248,18 @@ export function DigitalMarketingLanding() {
 						>
 							+91 99014 50425
 						</a>
+						{/* A shortcut to the booking section rather than a second
+						    primary action. The brief stays the main ask: it takes a
+						    minute, it qualifies, and it routes. This is for the
+						    visitor who has already decided they want to talk and
+						    should not have to scroll the page to find out they can. */}
+						<a
+							href="#book"
+							data-no-brief
+							className="hidden text-[14px] font-medium text-[#131210]/70 underline decoration-[#131210]/25 underline-offset-4 transition-colors hover:text-[#FF5A1F] hover:decoration-[#FF5A1F] sm:block"
+						>
+							Book a call
+						</a>
 						<Cta at="header" tone="accent" className="!px-5 !py-2.5 !text-[12.5px]">
 							Hire us
 						</Cta>
@@ -686,7 +698,7 @@ export function DigitalMarketingLanding() {
 			 * the UK, so its consent prompt should appear rather than be
 			 * suppressed by us.
 			 */}
-			<section className="bg-[#EAE5DA]">
+			<section id="book" className="scroll-mt-4 bg-[#EAE5DA]">
 				<div className={`${WRAP} py-20 sm:py-28`}>
 					<Marker label="Rather talk first" />
 					<div className="mt-10 grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
