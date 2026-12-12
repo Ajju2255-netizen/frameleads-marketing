@@ -1,0 +1,50 @@
+# Deploy frameleads.com from GitHub rather than from a laptop.
+#
+# The worker bundle is ~21MB and the upload has to survive in one request.
+# A connection that cannot hold one open for long enough fails every time,
+# and no amount of retrying from the machine fixes it. A runner has no such
+# problem, so the upload happens here and the only thing that has to leave
+# the laptop is a ~1MB git push.
+#
+# Manual on purpose. This deploys production on whatever ref it is given,
+# so it should be something somebody asks for, not something a push causes.
+
+name: Deploy to Cloudflare
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-cloudflare
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          # 22.x on the runner is past 22.15, so the wrangler pin in
+          # package.json is not what is holding things together here. It
+          # stays pinned for the laptop, which is still on 22.14.
+          node-version: 22
+          cache: npm
+
+      # --legacy-peer-deps because vaul@0.9.9 peer-caps React at 18 and the
+      # project is on 19.3. Same flag the lockfile was written with.
+      - run: npm ci --legacy-peer-deps
+
+      - run: npm run build
+
+      - run: npx opennextjs-cloudflare build
+
+      - run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          OPEN_NEXT_DEPLOY: "true"
