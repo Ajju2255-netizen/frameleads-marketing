@@ -5,11 +5,12 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
-  // Suppression flags retained from prior config — the larger fix is tracked in
+  // Suppression flag retained from prior config — the larger fix is tracked in
   // the growth-plan vault (Risks & Guardrails, Code hygiene). Remove later.
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
+  //
+  // The `eslint` key that sat beside this is gone: Next 16 removed it along
+  // with `next build` running the linter at all, so `ignoreDuringBuilds` has
+  // nothing left to suppress. Linting is the ESLint CLI's job now.
   typescript: {
     ignoreBuildErrors: true,
   },

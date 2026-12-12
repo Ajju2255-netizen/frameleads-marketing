@@ -1,6 +1,10 @@
+/* Must stay the first rule in the file. @import "tailwindcss" below
+   expands inline, and Turbopack enforces the spec rule that every
+   @import precedes every other rule, so a font import written after it
+   fails the build. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800;900&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800;900&display=swap');
 
 @custom-variant dark (&:is(.dark *));
 
