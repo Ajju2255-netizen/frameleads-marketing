@@ -12,7 +12,13 @@
 name: Deploy to Cloudflare
 
 on:
+  # Manual, once this workflow reaches the default branch. Until then
+  # GitHub will not register the dispatch trigger at all, so a push to the
+  # deploy branch is what starts it.
   workflow_dispatch:
+  push:
+    branches:
+      - deploy-seo-repair
 
 concurrency:
   group: deploy-cloudflare
