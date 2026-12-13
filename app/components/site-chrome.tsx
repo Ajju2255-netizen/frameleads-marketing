@@ -30,12 +30,32 @@
 
 import { usePathname } from "next/navigation";
 
-/** Routes that provide their own chrome. Keep in step with BriefFlowHost. */
+/**
+ * Routes that provide their own chrome. Keep in step with BriefFlowHost.
+ *
+ * `/lp/` is the paid landing pages; see the file header for why they get
+ * none of this. `/brand` is the internal brand book, which documents the
+ * identity and so has to be able to show the navbar's own components as
+ * specimens without a second, live navbar sitting above them.
+ *
+ * ── Why /brand is matched exactly and not as a prefix ─────────────────────
+ *
+ * `app/branding/` exists and is a public branding-services page. A
+ * `startsWith("/brand")` test would match it, strip its navbar, footer and
+ * sticky CTA, and break an indexed money page silently — nothing would
+ * error, the page would just quietly lose its navigation. So /brand is
+ * matched as itself, plus anything genuinely beneath it.
+ */
 const OWN_CHROME_PREFIX = "/lp/";
+
+function ownsItsChrome(pathname: string): boolean {
+	if (pathname.startsWith(OWN_CHROME_PREFIX)) return true;
+	return pathname === "/brand" || pathname.startsWith("/brand/");
+}
 
 export function SiteChrome({ children }: { children: React.ReactNode }) {
 	const pathname = usePathname();
-	if (pathname?.startsWith(OWN_CHROME_PREFIX)) return null;
+	if (pathname && ownsItsChrome(pathname)) return null;
 	return <>{children}</>;
 }
 

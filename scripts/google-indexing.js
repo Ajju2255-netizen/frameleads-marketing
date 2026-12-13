@@ -338,7 +338,15 @@ function scanDirectoryForPages() {
         const stat = fs.statSync(fullPath);
         
         if (stat.isDirectory()) {
-          if (!['api', 'components', 'lib', 'hooks'].includes(item)) {
+          /*
+           * 'lp' and 'brand' are noindex by design (see
+           * app/lp/digital-marketing/page.tsx and app/brand/page.tsx).
+           * This fallback scanner used to walk into them, so a failed live
+           * sitemap fetch meant submitting pages we have told Google to
+           * ignore straight to the Indexing API. Kept in step with
+           * CONFIG.excludeDirs in generate-sitemap.js.
+           */
+          if (!['api', 'components', 'lib', 'hooks', 'lp', 'brand'].includes(item)) {
             scanDir(fullPath, relativePath);
           }
         } else if (item === 'page.tsx') {

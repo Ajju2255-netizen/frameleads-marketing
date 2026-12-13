@@ -77,6 +77,28 @@ const AUTO_OPEN_MS = 5000;
 const OWN_FLOW_PREFIX = "/lp/";
 
 /**
+ * True for a route this host must stay out of entirely.
+ *
+ * `/lp/` for the reason above. `/brand` is the internal brand book: it
+ * renders this flow's own CTA styling as inert specimens, and a lead-capture
+ * dialog opening over a reference page five seconds after it loads is not a
+ * lead, it is an obstacle.
+ *
+ * ── Why /brand is matched exactly and not as a prefix ─────────────────────
+ *
+ * `app/branding/` exists and is a public branding-services page that should
+ * keep this flow. A `startsWith("/brand")` test would also silence the brief
+ * on it, which is a lead-capture regression on a real page with no error to
+ * announce it. So /brand is matched as itself, plus anything beneath it.
+ *
+ * Keep in step with app/components/site-chrome.tsx.
+ */
+function ownsItsFlow(pathname: string): boolean {
+	if (pathname.startsWith(OWN_FLOW_PREFIX)) return true;
+	return pathname === "/brand" || pathname.startsWith("/brand/");
+}
+
+/**
  * Longest service id that appears in the path, or nothing.
  *
  * Longest rather than first because the ids overlap: /google-ads-ppc-
@@ -158,7 +180,7 @@ export function BriefFlowHost() {
 	 */
 	useEffect(() => {
 		if (!ready) return;
-		if (pathname.startsWith(OWN_FLOW_PREFIX)) return;
+		if (ownsItsFlow(pathname)) return;
 		if (flagRead(SEEN_KEY) || flagRead(DONE_KEY)) return;
 
 		const open = () => {
@@ -227,11 +249,11 @@ export function BriefFlowHost() {
 	/* The CTAs. */
 	useEffect(() => {
 		const onClick = (e: MouseEvent) => {
-			/* Not our page. See OWN_FLOW_PREFIX. Checked inside the handler
+			/* Not our page. See ownsItsFlow. Checked inside the handler
 			   rather than by skipping registration, because the listener is
 			   bound once on mount and a client-side navigation into or out of
-			   /lp/ would not re-run that. */
-			if (window.location.pathname.startsWith(OWN_FLOW_PREFIX)) return;
+			   one of those routes would not re-run that. */
+			if (ownsItsFlow(window.location.pathname)) return;
 			/* Leave anything that is not a plain left click alone, so
 			   cmd-click, middle-click and the context menu still open the real
 			   page in the way the visitor expects. */

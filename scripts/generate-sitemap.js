@@ -37,7 +37,10 @@ const CONFIG = {
     // app/lp/google-ads/page.tsx — so listing them on the public HTML
     // sitemap would be an internal link straight to a page we have told
     // Google to ignore.
-    'lp'
+    'lp',
+    // The internal brand book. noindex by design — see app/brand/page.tsx —
+    // so the HTML sitemap must not link to it either.
+    'brand'
   ]
 };
 
