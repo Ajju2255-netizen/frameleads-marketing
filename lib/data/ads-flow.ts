@@ -51,12 +51,18 @@ import {
  * `budget_fine` and `spend_fine` are included even though they never travel
  * under their own names: they are translated into partner keys and merged
  * into `budget_detail`, and a collision would still be a mistake.
+ *
+ * `industry`, `experience` and `turnover` used to be on this list and are
+ * not any more. The partner's marketing categories now ask all three, in
+ * this order, so they come down with the rest of that category's questions
+ * and travel as answers. What this cost while they sat here is worth
+ * remembering: a seller opened a brief and read "Industry: D2C /
+ * e-commerce  Turnover: ₹50 lakh to ₹5 crore" as a paragraph under
+ * "anything else we should know", which no filter, count or price could
+ * ever touch.
  */
 export const ADS_EXTRA_IDS = new Set([
 	"focus",
-	"industry",
-	"experience",
-	"turnover",
 	"budget_fine",
 	"spend_fine",
 	"budget_detail",
@@ -247,140 +253,9 @@ export type DeriveRule = { from: string; to: string; map: Record<string, string>
 
 /* ───────────────────────────── the industry ──────────────────────────── */
 
-/**
- * Industry, grouped down from the 31 in data/industries.json.
- *
- * The full list is unpickable in a dialog, and the partner has no industry
- * key to match against anyway, so these are read by a human rather than
- * matched by a machine, which is what lets neighbouring verticals share one
- * line. `more` hides an option behind the "show all" toggle; the eight
- * visible ones are the verticals Frameleads sells into most.
- */
-const INDUSTRY: FlowQuestion = {
-	id: "industry",
-	label: "What does the business do?",
-	help: "So the brief reaches someone who already knows your market.",
-	options: [
-		{ value: "Real estate / property", label: "Real estate or property" },
-		{ value: "D2C / e-commerce", label: "D2C or e-commerce" },
-		{ value: "B2B SaaS / software", label: "B2B SaaS or software" },
-		{ value: "Healthcare / clinics", label: "Healthcare, clinics or diagnostics" },
-		{ value: "Education / edtech", label: "Education or edtech" },
-		{ value: "Finance / fintech / insurance", label: "Finance, fintech or insurance" },
-		{ value: "Professional services", label: "Professional services (legal, consulting, CA)" },
-		{ value: "Hospitality / F&B / travel", label: "Hospitality, F&B or travel" },
-		{ value: "Home services / interiors", label: "Home services or interiors", more: true },
-		{ value: "Automotive", label: "Automotive", more: true },
-		{ value: "Manufacturing / industrial", label: "Manufacturing or industrial", more: true },
-		{ value: "Beauty / wellness / fitness", label: "Beauty, wellness or fitness", more: true },
-		{ value: "Jewellery / fashion", label: "Jewellery or fashion", more: true },
-		{ value: "Logistics / retail", label: "Logistics or retail", more: true },
-		{ value: "Events / media / gaming", label: "Events, media or gaming", more: true },
-		{ value: "Something else", label: "Something else", more: true },
-	],
-};
 
 /* ──────────────────────── per-category behaviour ─────────────────────── */
 
-/**
- * What a category needs on top of its own questions.
- *
- * Keyed by partner category rather than by Frameleads service, because this
- * is about what the catalogue already asks: the paid category has no "have
- * you done this before" key and needs ours, while seo-services asks `before`
- * and must not be asked twice. Several services share a category and
- * therefore share this.
- */
-const CATEGORY_RULES: Record<string, { experience: FlowQuestion | null }> = {
-	"performance-marketing": {
-		experience: {
-			id: "experience",
-			label: "Have you run paid ads before?",
-			options: [
-				{ value: "Never run paid ads", label: "No, this would be the first time" },
-				{
-					value: "Ran ads in the past, nothing live now",
-					label: "We have in the past, nothing running now",
-				},
-				{ value: "Running now, managed in-house", label: "Yes, we run them ourselves" },
-				{
-					value: "Running now with an agency we are replacing",
-					label: "Yes, with an agency we are replacing",
-				},
-				{
-					value: "Ads running but nobody is really managing them",
-					label: "They are running, but nobody is really managing them",
-				},
-			],
-		},
-	},
-	"content-marketing": {
-		experience: {
-			id: "experience",
-			label: "Has anyone produced content for you before?",
-			options: [
-				{ value: "No content produced before", label: "No, nothing published yet" },
-				{ value: "Published in the past, stopped", label: "We did, then it stopped" },
-				{ value: "Publishing now, in-house", label: "Yes, we write it ourselves" },
-				{
-					value: "Publishing now with a freelancer or agency",
-					label: "Yes, a freelancer or agency does it",
-				},
-			],
-		},
-	},
-	"social-media-marketing": {
-		experience: {
-			id: "experience",
-			label: "Has anyone run your social accounts before?",
-			options: [
-				{ value: "Accounts are new or dormant", label: "No, new or dormant accounts" },
-				{ value: "Ran them in the past, stopped", label: "We did, then it stopped" },
-				{ value: "Running now, in-house", label: "Yes, in-house" },
-				{
-					value: "Running now with an agency we are replacing",
-					label: "Yes, an agency we are replacing",
-				},
-			],
-		},
-	},
-	"email-marketing": {
-		experience: {
-			id: "experience",
-			label: "Have you sent email campaigns before?",
-			options: [
-				{ value: "Never sent campaigns", label: "No, never" },
-				{ value: "Sent in the past, stopped", label: "We did, then it stopped" },
-				{ value: "Sending now, want it done better", label: "Yes, and we want it done better" },
-			],
-		},
-	},
-	"marketing-analytics": {
-		experience: {
-			id: "experience",
-			label: "Has anyone set up your tracking before?",
-			options: [
-				{ value: "Nothing set up", label: "No, nothing is set up" },
-				{
-					value: "Set up by someone who has since left",
-					label: "Somebody did, and they have since left",
-				},
-				{
-					value: "Set up but the numbers are not trusted",
-					label: "It is set up, but we do not trust the numbers",
-				},
-				{ value: "Set up and working, want more from it", label: "It works, we want more from it" },
-			],
-		},
-	},
-	/* These four already ask it: seo-services has `before`, digital-marketing
-	   has `doing`, branding-strategy has `have`, website-development has
-	   `scope`. Asking again would read as not having listened. */
-	"seo-services": { experience: null },
-	"digital-marketing": { experience: null },
-	"branding-strategy": { experience: null },
-	"website-development": { experience: null },
-};
 
 /* ───────────────────────────── the services ──────────────────────────── */
 
@@ -601,24 +476,6 @@ export function serviceChoice(id: string): AdsServiceChoice | undefined {
 
 /* ────────────────────────────── the plan ─────────────────────────────── */
 
-/**
- * Our turnover question, asked immediately before the budget question. The
- * catalogue has no key for it and it changes how the work would be staffed,
- * so it travels in the note. "I would rather not say" is a real option:
- * somebody who declines it is not a worse lead for it.
- */
-const TURNOVER: FlowQuestion = {
-	id: "turnover",
-	label: "Roughly what is the business turning over?",
-	options: [
-		{ value: "Pre-revenue", label: "Pre-revenue, or close to it" },
-		{ value: "Under ₹50 lakh a year", label: "Under ₹50 lakh a year" },
-		{ value: "₹50 lakh to ₹5 crore", label: "₹50 lakh to ₹5 crore" },
-		{ value: "₹5 to 25 crore", label: "₹5 to 25 crore" },
-		{ value: "Over ₹25 crore", label: "Over ₹25 crore" },
-		{ value: "Declined to say", label: "I would rather not say" },
-	],
-};
 
 export type AdsPlan = {
 	/** Every step in order, the service picker first. */
@@ -651,11 +508,16 @@ export function buildAdsPlan(answers: Record<string, string>): AdsPlan {
 	const chosen = answers.service ? serviceChoice(answers.service) : undefined;
 	if (!chosen) return { questions, choice: null, prefill: {}, derive: [] };
 
+	/*
+	 * The focus question is ours and goes first, because which Google
+	 * campaign types or what the Meta ads are for is the thing the visitor
+	 * came to say. Everything after it is the partner's own set, in the
+	 * partner's own order -- what the business does, whether they have run
+	 * this before, the trade questions, turnover, budget, timing. There is
+	 * nothing of ours interleaved any more: the three that used to be are
+	 * questions that category asks now.
+	 */
 	if (chosen.focus) questions.push(chosen.focus);
-	questions.push(INDUSTRY);
-
-	const rules = CATEGORY_RULES[chosen.category];
-	if (rules?.experience) questions.push(rules.experience);
 
 	/* Copied, not aliased. The tracking shortcut below writes into this, and
 	   writing into chosen.prefill would edit the SERVICE_CHOICES entry itself
@@ -677,7 +539,7 @@ export function buildAdsPlan(answers: Record<string, string>): AdsPlan {
 		 * is the only reason it is safe to fill in rather than ask. Any other
 		 * value of `experience` leaves a real question open and it is asked.
 		 */
-		if (q.id === "tracking" && answers.experience === "Never run paid ads") {
+		if (q.id === "tracking" && answers.experience === "never") {
 			prefill.tracking = "no";
 			continue;
 		}
@@ -699,11 +561,6 @@ export function buildAdsPlan(answers: Record<string, string>): AdsPlan {
 		}
 
 		if (q.id === "budget") {
-			/* Ours goes immediately before theirs, see the comment on
-			   TURNOVER. Found by id, because the partner's admin panel can
-			   reorder a category's questions and a fixed position would drift. */
-			questions.push(TURNOVER);
-
 			const bands = BUDGET_SCALES[BUDGET_SCALE_FOR[chosen.category] ?? "standard"];
 			const { question, map } = fineQuestion(
 				"budget_fine",
@@ -724,8 +581,15 @@ export function buildAdsPlan(answers: Record<string, string>): AdsPlan {
 
 /* ───────────────────────────── the payload ───────────────────────────── */
 
-/** The ids that travel in the note, in the order they should be read. */
-const NOTE_ORDER = ["focus", "industry", "experience", "turnover"] as const;
+/**
+ * The ids that travel in the note, in the order they should be read.
+ *
+ * Only `focus` is left. It is the one question with nowhere else to go: the
+ * four ad-platform services share one partner category, and each asks its
+ * own version ("which Google campaign types", "what the Meta ads are for"),
+ * so there is no single key for it to land in.
+ */
+const NOTE_ORDER = ["focus"] as const;
 
 /**
  * Split the answers into what the partner asked for and what is ours.

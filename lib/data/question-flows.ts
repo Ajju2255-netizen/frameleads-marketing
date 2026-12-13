@@ -72,6 +72,29 @@ export type FlowQuestion = {
 const CATEGORY_QUESTIONS: Record<string, FlowQuestion[]> = {
 	"seo-services": [
 		{
+			id: "industry",
+			label: "What does the business do?",
+			help: "So the brief reaches someone who already knows your market.",
+			options: [
+				{ value: "real-estate", label: "Real estate or property" },
+				{ value: "ecommerce", label: "D2C or e-commerce" },
+				{ value: "saas", label: "B2B SaaS or software" },
+				{ value: "healthcare", label: "Healthcare, clinics or diagnostics" },
+				{ value: "education", label: "Education or edtech" },
+				{ value: "finance", label: "Finance, fintech or insurance" },
+				{ value: "professional", label: "Professional services (legal, consulting, CA)" },
+				{ value: "hospitality", label: "Hospitality, F&B or travel" },
+				{ value: "home-services", label: "Home services or interiors", more: true },
+				{ value: "automotive", label: "Automotive", more: true },
+				{ value: "manufacturing", label: "Manufacturing or industrial", more: true },
+				{ value: "beauty", label: "Beauty, wellness or fitness", more: true },
+				{ value: "fashion", label: "Jewellery or fashion", more: true },
+				{ value: "retail", label: "Logistics or retail", more: true },
+				{ value: "media", label: "Events, media or gaming", more: true },
+				{ value: "other", label: "Something else", more: true },
+			],
+		},
+		{
 			id: "scope",
 			label: "What kind of SEO work do you need?",
 			options: [
@@ -122,6 +145,18 @@ const CATEGORY_QUESTIONS: Record<string, FlowQuestion[]> = {
 			],
 		},
 		{
+			id: "turnover",
+			label: "Roughly what is the business turning over?",
+			options: [
+				{ value: "prerevenue", label: "Pre-revenue, or close to it" },
+				{ value: "under50l", label: "Under \u20B950 lakh a year" },
+				{ value: "50l-5cr", label: "\u20B950 lakh to \u20B95 crore" },
+				{ value: "5-25cr", label: "\u20B95 to 25 crore" },
+				{ value: "over25cr", label: "Over \u20B925 crore" },
+				{ value: "private", label: "I would rather not say" },
+			],
+		},
+		{
 			id: "budget",
 			label: "What budget do you have in mind?",
 			options: [
@@ -155,6 +190,40 @@ const CATEGORY_QUESTIONS: Record<string, FlowQuestion[]> = {
 		},
 	],
 	"performance-marketing": [
+		{
+			id: "industry",
+			label: "What does the business do?",
+			help: "So the brief reaches someone who already knows your market.",
+			options: [
+				{ value: "real-estate", label: "Real estate or property" },
+				{ value: "ecommerce", label: "D2C or e-commerce" },
+				{ value: "saas", label: "B2B SaaS or software" },
+				{ value: "healthcare", label: "Healthcare, clinics or diagnostics" },
+				{ value: "education", label: "Education or edtech" },
+				{ value: "finance", label: "Finance, fintech or insurance" },
+				{ value: "professional", label: "Professional services (legal, consulting, CA)" },
+				{ value: "hospitality", label: "Hospitality, F&B or travel" },
+				{ value: "home-services", label: "Home services or interiors", more: true },
+				{ value: "automotive", label: "Automotive", more: true },
+				{ value: "manufacturing", label: "Manufacturing or industrial", more: true },
+				{ value: "beauty", label: "Beauty, wellness or fitness", more: true },
+				{ value: "fashion", label: "Jewellery or fashion", more: true },
+				{ value: "retail", label: "Logistics or retail", more: true },
+				{ value: "media", label: "Events, media or gaming", more: true },
+				{ value: "other", label: "Something else", more: true },
+			],
+		},
+		{
+			id: "experience",
+			label: "Have you run paid ads before?",
+			options: [
+				{ value: "never", label: "No, this would be the first time" },
+				{ value: "past", label: "We have in the past, nothing running now" },
+				{ value: "inhouse", label: "Yes, we run them ourselves" },
+				{ value: "agency", label: "Yes, with an agency we are replacing" },
+				{ value: "unmanaged", label: "They are running, but nobody is really managing them" },
+			],
+		},
 		{
 			id: "platforms",
 			label: "Where do you want to advertise?",
@@ -207,6 +276,18 @@ const CATEGORY_QUESTIONS: Record<string, FlowQuestion[]> = {
 			],
 		},
 		{
+			id: "turnover",
+			label: "Roughly what is the business turning over?",
+			options: [
+				{ value: "prerevenue", label: "Pre-revenue, or close to it" },
+				{ value: "under50l", label: "Under \u20B950 lakh a year" },
+				{ value: "50l-5cr", label: "\u20B950 lakh to \u20B95 crore" },
+				{ value: "5-25cr", label: "\u20B95 to 25 crore" },
+				{ value: "over25cr", label: "Over \u20B925 crore" },
+				{ value: "private", label: "I would rather not say" },
+			],
+		},
+		{
 			id: "budget",
 			label: "What budget do you have in mind?",
 			options: [
@@ -240,6 +321,39 @@ const CATEGORY_QUESTIONS: Record<string, FlowQuestion[]> = {
 		},
 	],
 	"content-marketing": [
+		{
+			id: "industry",
+			label: "What does the business do?",
+			help: "So the brief reaches someone who already knows your market.",
+			options: [
+				{ value: "real-estate", label: "Real estate or property" },
+				{ value: "ecommerce", label: "D2C or e-commerce" },
+				{ value: "saas", label: "B2B SaaS or software" },
+				{ value: "healthcare", label: "Healthcare, clinics or diagnostics" },
+				{ value: "education", label: "Education or edtech" },
+				{ value: "finance", label: "Finance, fintech or insurance" },
+				{ value: "professional", label: "Professional services (legal, consulting, CA)" },
+				{ value: "hospitality", label: "Hospitality, F&B or travel" },
+				{ value: "home-services", label: "Home services or interiors", more: true },
+				{ value: "automotive", label: "Automotive", more: true },
+				{ value: "manufacturing", label: "Manufacturing or industrial", more: true },
+				{ value: "beauty", label: "Beauty, wellness or fitness", more: true },
+				{ value: "fashion", label: "Jewellery or fashion", more: true },
+				{ value: "retail", label: "Logistics or retail", more: true },
+				{ value: "media", label: "Events, media or gaming", more: true },
+				{ value: "other", label: "Something else", more: true },
+			],
+		},
+		{
+			id: "experience",
+			label: "Has anyone produced content for you before?",
+			options: [
+				{ value: "never", label: "No, nothing published yet" },
+				{ value: "past", label: "We did, then it stopped" },
+				{ value: "inhouse", label: "Yes, we write it ourselves" },
+				{ value: "agency", label: "Yes, a freelancer or agency does it" },
+			],
+		},
 		{
 			id: "scope",
 			label: "What do you need written?",
@@ -291,6 +405,18 @@ const CATEGORY_QUESTIONS: Record<string, FlowQuestion[]> = {
 			],
 		},
 		{
+			id: "turnover",
+			label: "Roughly what is the business turning over?",
+			options: [
+				{ value: "prerevenue", label: "Pre-revenue, or close to it" },
+				{ value: "under50l", label: "Under \u20B950 lakh a year" },
+				{ value: "50l-5cr", label: "\u20B950 lakh to \u20B95 crore" },
+				{ value: "5-25cr", label: "\u20B95 to 25 crore" },
+				{ value: "over25cr", label: "Over \u20B925 crore" },
+				{ value: "private", label: "I would rather not say" },
+			],
+		},
+		{
 			id: "budget",
 			label: "What budget do you have in mind?",
 			options: [
@@ -324,6 +450,39 @@ const CATEGORY_QUESTIONS: Record<string, FlowQuestion[]> = {
 		},
 	],
 	"social-media-marketing": [
+		{
+			id: "industry",
+			label: "What does the business do?",
+			help: "So the brief reaches someone who already knows your market.",
+			options: [
+				{ value: "real-estate", label: "Real estate or property" },
+				{ value: "ecommerce", label: "D2C or e-commerce" },
+				{ value: "saas", label: "B2B SaaS or software" },
+				{ value: "healthcare", label: "Healthcare, clinics or diagnostics" },
+				{ value: "education", label: "Education or edtech" },
+				{ value: "finance", label: "Finance, fintech or insurance" },
+				{ value: "professional", label: "Professional services (legal, consulting, CA)" },
+				{ value: "hospitality", label: "Hospitality, F&B or travel" },
+				{ value: "home-services", label: "Home services or interiors", more: true },
+				{ value: "automotive", label: "Automotive", more: true },
+				{ value: "manufacturing", label: "Manufacturing or industrial", more: true },
+				{ value: "beauty", label: "Beauty, wellness or fitness", more: true },
+				{ value: "fashion", label: "Jewellery or fashion", more: true },
+				{ value: "retail", label: "Logistics or retail", more: true },
+				{ value: "media", label: "Events, media or gaming", more: true },
+				{ value: "other", label: "Something else", more: true },
+			],
+		},
+		{
+			id: "experience",
+			label: "Has anyone run your social accounts before?",
+			options: [
+				{ value: "never", label: "No, new or dormant accounts" },
+				{ value: "past", label: "We did, then it stopped" },
+				{ value: "inhouse", label: "Yes, in-house" },
+				{ value: "agency", label: "Yes, an agency we are replacing" },
+			],
+		},
 		{
 			id: "scope",
 			label: "What should they do on social?",
@@ -375,6 +534,18 @@ const CATEGORY_QUESTIONS: Record<string, FlowQuestion[]> = {
 			],
 		},
 		{
+			id: "turnover",
+			label: "Roughly what is the business turning over?",
+			options: [
+				{ value: "prerevenue", label: "Pre-revenue, or close to it" },
+				{ value: "under50l", label: "Under \u20B950 lakh a year" },
+				{ value: "50l-5cr", label: "\u20B950 lakh to \u20B95 crore" },
+				{ value: "5-25cr", label: "\u20B95 to 25 crore" },
+				{ value: "over25cr", label: "Over \u20B925 crore" },
+				{ value: "private", label: "I would rather not say" },
+			],
+		},
+		{
 			id: "budget",
 			label: "What budget do you have in mind?",
 			options: [
@@ -408,6 +579,38 @@ const CATEGORY_QUESTIONS: Record<string, FlowQuestion[]> = {
 		},
 	],
 	"email-marketing": [
+		{
+			id: "industry",
+			label: "What does the business do?",
+			help: "So the brief reaches someone who already knows your market.",
+			options: [
+				{ value: "real-estate", label: "Real estate or property" },
+				{ value: "ecommerce", label: "D2C or e-commerce" },
+				{ value: "saas", label: "B2B SaaS or software" },
+				{ value: "healthcare", label: "Healthcare, clinics or diagnostics" },
+				{ value: "education", label: "Education or edtech" },
+				{ value: "finance", label: "Finance, fintech or insurance" },
+				{ value: "professional", label: "Professional services (legal, consulting, CA)" },
+				{ value: "hospitality", label: "Hospitality, F&B or travel" },
+				{ value: "home-services", label: "Home services or interiors", more: true },
+				{ value: "automotive", label: "Automotive", more: true },
+				{ value: "manufacturing", label: "Manufacturing or industrial", more: true },
+				{ value: "beauty", label: "Beauty, wellness or fitness", more: true },
+				{ value: "fashion", label: "Jewellery or fashion", more: true },
+				{ value: "retail", label: "Logistics or retail", more: true },
+				{ value: "media", label: "Events, media or gaming", more: true },
+				{ value: "other", label: "Something else", more: true },
+			],
+		},
+		{
+			id: "experience",
+			label: "Have you sent email campaigns before?",
+			options: [
+				{ value: "never", label: "No, never" },
+				{ value: "past", label: "We did, then it stopped" },
+				{ value: "sending", label: "Yes, and we want it done better" },
+			],
+		},
 		{
 			id: "scope",
 			label: "What do you need from email?",
@@ -460,6 +663,18 @@ const CATEGORY_QUESTIONS: Record<string, FlowQuestion[]> = {
 			],
 		},
 		{
+			id: "turnover",
+			label: "Roughly what is the business turning over?",
+			options: [
+				{ value: "prerevenue", label: "Pre-revenue, or close to it" },
+				{ value: "under50l", label: "Under \u20B950 lakh a year" },
+				{ value: "50l-5cr", label: "\u20B950 lakh to \u20B95 crore" },
+				{ value: "5-25cr", label: "\u20B95 to 25 crore" },
+				{ value: "over25cr", label: "Over \u20B925 crore" },
+				{ value: "private", label: "I would rather not say" },
+			],
+		},
+		{
 			id: "budget",
 			label: "What budget do you have in mind?",
 			options: [
@@ -493,6 +708,29 @@ const CATEGORY_QUESTIONS: Record<string, FlowQuestion[]> = {
 		},
 	],
 	"digital-marketing": [
+		{
+			id: "industry",
+			label: "What does the business do?",
+			help: "So the brief reaches someone who already knows your market.",
+			options: [
+				{ value: "real-estate", label: "Real estate or property" },
+				{ value: "ecommerce", label: "D2C or e-commerce" },
+				{ value: "saas", label: "B2B SaaS or software" },
+				{ value: "healthcare", label: "Healthcare, clinics or diagnostics" },
+				{ value: "education", label: "Education or edtech" },
+				{ value: "finance", label: "Finance, fintech or insurance" },
+				{ value: "professional", label: "Professional services (legal, consulting, CA)" },
+				{ value: "hospitality", label: "Hospitality, F&B or travel" },
+				{ value: "home-services", label: "Home services or interiors", more: true },
+				{ value: "automotive", label: "Automotive", more: true },
+				{ value: "manufacturing", label: "Manufacturing or industrial", more: true },
+				{ value: "beauty", label: "Beauty, wellness or fitness", more: true },
+				{ value: "fashion", label: "Jewellery or fashion", more: true },
+				{ value: "retail", label: "Logistics or retail", more: true },
+				{ value: "media", label: "Events, media or gaming", more: true },
+				{ value: "other", label: "Something else", more: true },
+			],
+		},
 		{
 			id: "goal",
 			label: "What do you want the marketing to do?",
@@ -544,6 +782,18 @@ const CATEGORY_QUESTIONS: Record<string, FlowQuestion[]> = {
 			],
 		},
 		{
+			id: "turnover",
+			label: "Roughly what is the business turning over?",
+			options: [
+				{ value: "prerevenue", label: "Pre-revenue, or close to it" },
+				{ value: "under50l", label: "Under \u20B950 lakh a year" },
+				{ value: "50l-5cr", label: "\u20B950 lakh to \u20B95 crore" },
+				{ value: "5-25cr", label: "\u20B95 to 25 crore" },
+				{ value: "over25cr", label: "Over \u20B925 crore" },
+				{ value: "private", label: "I would rather not say" },
+			],
+		},
+		{
 			id: "budget",
 			label: "What budget do you have in mind?",
 			options: [
@@ -577,6 +827,39 @@ const CATEGORY_QUESTIONS: Record<string, FlowQuestion[]> = {
 		},
 	],
 	"marketing-analytics": [
+		{
+			id: "industry",
+			label: "What does the business do?",
+			help: "So the brief reaches someone who already knows your market.",
+			options: [
+				{ value: "real-estate", label: "Real estate or property" },
+				{ value: "ecommerce", label: "D2C or e-commerce" },
+				{ value: "saas", label: "B2B SaaS or software" },
+				{ value: "healthcare", label: "Healthcare, clinics or diagnostics" },
+				{ value: "education", label: "Education or edtech" },
+				{ value: "finance", label: "Finance, fintech or insurance" },
+				{ value: "professional", label: "Professional services (legal, consulting, CA)" },
+				{ value: "hospitality", label: "Hospitality, F&B or travel" },
+				{ value: "home-services", label: "Home services or interiors", more: true },
+				{ value: "automotive", label: "Automotive", more: true },
+				{ value: "manufacturing", label: "Manufacturing or industrial", more: true },
+				{ value: "beauty", label: "Beauty, wellness or fitness", more: true },
+				{ value: "fashion", label: "Jewellery or fashion", more: true },
+				{ value: "retail", label: "Logistics or retail", more: true },
+				{ value: "media", label: "Events, media or gaming", more: true },
+				{ value: "other", label: "Something else", more: true },
+			],
+		},
+		{
+			id: "experience",
+			label: "Has anyone set up your tracking before?",
+			options: [
+				{ value: "never", label: "No, nothing is set up" },
+				{ value: "left", label: "Somebody did, and they have since left" },
+				{ value: "untrusted", label: "It is set up, but we do not trust the numbers" },
+				{ value: "working", label: "It works, we want more from it" },
+			],
+		},
 		{
 			id: "scope",
 			label: "What do you need measured?",
@@ -627,6 +910,18 @@ const CATEGORY_QUESTIONS: Record<string, FlowQuestion[]> = {
 			],
 		},
 		{
+			id: "turnover",
+			label: "Roughly what is the business turning over?",
+			options: [
+				{ value: "prerevenue", label: "Pre-revenue, or close to it" },
+				{ value: "under50l", label: "Under \u20B950 lakh a year" },
+				{ value: "50l-5cr", label: "\u20B950 lakh to \u20B95 crore" },
+				{ value: "5-25cr", label: "\u20B95 to 25 crore" },
+				{ value: "over25cr", label: "Over \u20B925 crore" },
+				{ value: "private", label: "I would rather not say" },
+			],
+		},
+		{
 			id: "budget",
 			label: "What budget do you have in mind?",
 			options: [
@@ -660,6 +955,29 @@ const CATEGORY_QUESTIONS: Record<string, FlowQuestion[]> = {
 		},
 	],
 	"branding-strategy": [
+		{
+			id: "industry",
+			label: "What does the business do?",
+			help: "So the brief reaches someone who already knows your market.",
+			options: [
+				{ value: "real-estate", label: "Real estate or property" },
+				{ value: "ecommerce", label: "D2C or e-commerce" },
+				{ value: "saas", label: "B2B SaaS or software" },
+				{ value: "healthcare", label: "Healthcare, clinics or diagnostics" },
+				{ value: "education", label: "Education or edtech" },
+				{ value: "finance", label: "Finance, fintech or insurance" },
+				{ value: "professional", label: "Professional services (legal, consulting, CA)" },
+				{ value: "hospitality", label: "Hospitality, F&B or travel" },
+				{ value: "home-services", label: "Home services or interiors", more: true },
+				{ value: "automotive", label: "Automotive", more: true },
+				{ value: "manufacturing", label: "Manufacturing or industrial", more: true },
+				{ value: "beauty", label: "Beauty, wellness or fitness", more: true },
+				{ value: "fashion", label: "Jewellery or fashion", more: true },
+				{ value: "retail", label: "Logistics or retail", more: true },
+				{ value: "media", label: "Events, media or gaming", more: true },
+				{ value: "other", label: "Something else", more: true },
+			],
+		},
 		{
 			id: "scope",
 			label: "What part of the brand needs work?",
@@ -710,6 +1028,18 @@ const CATEGORY_QUESTIONS: Record<string, FlowQuestion[]> = {
 			],
 		},
 		{
+			id: "turnover",
+			label: "Roughly what is the business turning over?",
+			options: [
+				{ value: "prerevenue", label: "Pre-revenue, or close to it" },
+				{ value: "under50l", label: "Under \u20B950 lakh a year" },
+				{ value: "50l-5cr", label: "\u20B950 lakh to \u20B95 crore" },
+				{ value: "5-25cr", label: "\u20B95 to 25 crore" },
+				{ value: "over25cr", label: "Over \u20B925 crore" },
+				{ value: "private", label: "I would rather not say" },
+			],
+		},
+		{
 			id: "budget",
 			label: "What budget do you have in mind?",
 			options: [
@@ -743,6 +1073,29 @@ const CATEGORY_QUESTIONS: Record<string, FlowQuestion[]> = {
 		},
 	],
 	"website-development": [
+		{
+			id: "industry",
+			label: "What does the business do?",
+			help: "So the brief reaches someone who already knows your market.",
+			options: [
+				{ value: "real-estate", label: "Real estate or property" },
+				{ value: "ecommerce", label: "D2C or e-commerce" },
+				{ value: "saas", label: "B2B SaaS or software" },
+				{ value: "healthcare", label: "Healthcare, clinics or diagnostics" },
+				{ value: "education", label: "Education or edtech" },
+				{ value: "finance", label: "Finance, fintech or insurance" },
+				{ value: "professional", label: "Professional services (legal, consulting, CA)" },
+				{ value: "hospitality", label: "Hospitality, F&B or travel" },
+				{ value: "home-services", label: "Home services or interiors", more: true },
+				{ value: "automotive", label: "Automotive", more: true },
+				{ value: "manufacturing", label: "Manufacturing or industrial", more: true },
+				{ value: "beauty", label: "Beauty, wellness or fitness", more: true },
+				{ value: "fashion", label: "Jewellery or fashion", more: true },
+				{ value: "retail", label: "Logistics or retail", more: true },
+				{ value: "media", label: "Events, media or gaming", more: true },
+				{ value: "other", label: "Something else", more: true },
+			],
+		},
 		{
 			id: "scope",
 			label: "What needs building?",
@@ -796,6 +1149,18 @@ const CATEGORY_QUESTIONS: Record<string, FlowQuestion[]> = {
 			],
 		},
 		{
+			id: "turnover",
+			label: "Roughly what is the business turning over?",
+			options: [
+				{ value: "prerevenue", label: "Pre-revenue, or close to it" },
+				{ value: "under50l", label: "Under \u20B950 lakh a year" },
+				{ value: "50l-5cr", label: "\u20B950 lakh to \u20B95 crore" },
+				{ value: "5-25cr", label: "\u20B95 to 25 crore" },
+				{ value: "over25cr", label: "Over \u20B925 crore" },
+				{ value: "private", label: "I would rather not say" },
+			],
+		},
+		{
 			id: "budget",
 			label: "What budget do you have in mind?",
 			options: [
@@ -830,31 +1195,19 @@ const CATEGORY_QUESTIONS: Record<string, FlowQuestion[]> = {
 	],
 };
 
-/**
- * Ours, not the partner's.
- *
- * Turnover changes how we would staff the work and is the one thing the
- * partner's sets never ask. It sits immediately before the budget question,
- * where a reader is already thinking about money, and it has an honest way
- * out — someone who would rather not say is not a worse lead for it.
- */
-const EXTRA_TURNOVER: FlowQuestion = {
-	id: "turnover",
-	label: "Roughly what is the business turning over?",
-	options: [
-		{ value: "prerevenue", label: "Pre-revenue, or close to it" },
-		{ value: "under50l", label: "Under \u20B950 lakh a year" },
-		{ value: "50l-5cr", label: "\u20B950 lakh \u2013 \u20B95 crore" },
-		{ value: "over5cr", label: "Over \u20B95 crore" },
-		{ value: "private", label: "I would rather not say" },
-	],
-};
 
 /**
  * Which answers are ours and must travel as `extras` rather than `answers`.
  * The partner would discard them; the Worker renders them into the note.
+ *
+ * Empty, and worth keeping empty on purpose. Turnover was the one entry and
+ * is now a question the partner's own categories ask, so it travels as an
+ * answer, lands in a field and can be filtered and counted — which prose in
+ * the note never could. The set stays because the next question we invent
+ * before they ask it belongs here, and finding this comment then is cheaper
+ * than rediscovering why a brief arrived with an answer missing.
  */
-export const EXTRA_IDS = new Set<string>([EXTRA_TURNOVER.id]);
+export const EXTRA_IDS = new Set<string>([]);
 
 /** The free-text ask on the contact step. Optional, and ours as well. */
 export const GOAL_FIELD = {
@@ -901,17 +1254,6 @@ const SERVICE_MAP: Record<string, { category: string; label: string }> = {
 	"website-development": { category: "website-development", label: "Website development" },
 };
 
-/**
- * Our turnover question goes immediately before the partner's budget
- * question. Found by id rather than by position, because the partner's
- * admin panel can reorder a category's questions at any time and a hard
- * index would quietly put ours in the wrong place.
- */
-function withExtras(questions: FlowQuestion[]): FlowQuestion[] {
-	const at = questions.findIndex((q) => q.id === "budget");
-	if (at === -1) return [...questions, EXTRA_TURNOVER];
-	return [...questions.slice(0, at), EXTRA_TURNOVER, ...questions.slice(at)];
-}
 
 /**
  * The flow for a service, or null when there is none.
@@ -929,7 +1271,7 @@ export function flowForService(service: string): ServiceFlow | null {
 		service,
 		category: entry.category,
 		label: entry.label,
-		questions: withExtras(questions),
+		questions,
 	};
 }
 
