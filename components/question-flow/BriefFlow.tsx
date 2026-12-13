@@ -18,14 +18,6 @@
  * Whatever lib/data/question-flows.ts holds for the service. This component
  * only walks the list; it knows nothing about which questions belong to
  * which service, and nothing about where a finished brief goes.
- *
- * ── The disclosure is not decoration ──────────────────────────────────────
- *
- * A finished brief is passed to vetted specialist agencies who will phone
- * the person who filled it in. They are told that on the step where they
- * type their number, before they send it, because being rung by a firm you
- * did not contact is exactly the surprise that makes somebody feel their
- * details were taken rather than given. See CONSENT_LINE.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -49,14 +41,6 @@ import {
 } from "./brief-bus";
 
 /* ────────────────────────────── constants ────────────────────────────── */
-
-/**
- * What the visitor is told before they hand over a number, in the one place
- * they cannot miss it. Kept as a constant because it is a promise about what
- * happens to their details, not copy to be tuned per page.
- */
-const CONSENT_LINE =
-	"We pass your brief to up to 4 vetted specialist agencies who cover your area, and one of them may call or email you about it. Your number is never published.";
 
 /** How long after landing the flow opens, when nothing says otherwise. */
 const DEFAULT_DELAY_MS = 7000;
@@ -680,11 +664,6 @@ export function FlowModal({
 									{error}
 								</div>
 							) : null}
-
-							{/* The disclosure, immediately above the button that acts on it. */}
-							<p className="text-[12px] leading-relaxed text-[#5A5A5A] sm:col-span-2">
-								{CONSENT_LINE}
-							</p>
 
 							<div className="sm:col-span-2">
 								<button

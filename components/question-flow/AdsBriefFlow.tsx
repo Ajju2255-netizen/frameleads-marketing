@@ -93,14 +93,6 @@ const flagWrite = (key: string) => {
 /* ─────────────────────────────── the copy ────────────────────────────── */
 
 /**
- * What the visitor is told before they hand over a number, in the one place
- * they cannot miss it. A constant because it is a promise about what happens
- * to their details, not copy to be tuned per page.
- */
-const CONSENT_LINE =
-	"We pass your brief to up to 4 vetted specialist agencies who cover your area, and one of them may call or email you about it. Your number is never published.";
-
-/**
  * What the rail carries while somebody answers.
  *
  * The same three figures the landing page states, not a second set written
@@ -928,11 +920,6 @@ export function AdsModal({
 											{error}
 										</div>
 									) : null}
-
-									{/* The disclosure, immediately above the button that acts on it. */}
-									<p className="text-[11.5px] leading-relaxed text-[#131210]/55 sm:col-span-2">
-										{CONSENT_LINE}
-									</p>
 
 									<div className="sm:col-span-2">
 										<button
