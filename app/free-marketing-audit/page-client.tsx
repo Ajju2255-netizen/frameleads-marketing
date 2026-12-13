@@ -317,7 +317,7 @@ function FreeMarketingAuditContent() {
                   </button>
                   {submitState.status === "success" && (
                     <div role="status" className="mt-4 rounded-lg bg-green-50 border border-green-200 p-4 text-sm text-green-800">
-                      Thanks — we've received your request and will send your audit within 48 hours. (Reference: {submitState.leadId.slice(0, 8)})
+                      Thanks — we've received your request and will send your audit within 48 hours.
                     </div>
                   )}
                   {submitState.status === "error" && (

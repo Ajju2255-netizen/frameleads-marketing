@@ -113,9 +113,8 @@ export function EmbeddedLeadForm({
 						target="_blank"
 						rel="noopener noreferrer"
 						className="text-[#FF6B35] underline decoration-[#FFE4D6] decoration-2 underline-offset-4 hover:decoration-[#FF6B35]"
-					>+91 9901450425</a> with the lead reference and we'll move it up the queue.
+					>+91 9901450425</a> and we'll move it up the queue.
 				</p>
-				<p className="mt-3 text-[12px] text-[#5A5A5A]">Reference: {result.leadId}</p>
 			</section>
 		);
 	}

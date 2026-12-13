@@ -193,7 +193,7 @@ export function ContactForm({ source = "contact", defaultService }: Props) {
 
       {state.status === "success" && (
         <div role="status" className="rounded-lg bg-green-50 border border-green-200 p-4 text-sm text-green-800">
-          Got it — we'll reply within 24 hours. (Reference: {state.leadId.slice(0, 8)})
+          Got it — we'll reply within 24 hours.
         </div>
       )}
       {state.status === "error" && (
