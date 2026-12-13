@@ -706,9 +706,6 @@ export function FlowModal({
 							</a>{" "}
 							and we will move it up the queue.
 						</p>
-						<p className="mt-3 text-[12px] text-[#5A5A5A]/80">
-							Reference: {step.leadId}
-						</p>
 						<button
 							type="button"
 							onClick={onClose}

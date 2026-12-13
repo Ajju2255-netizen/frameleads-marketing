@@ -960,9 +960,6 @@ export function AdsModal({
 									</a>{" "}
 									and we will move it up the queue.
 								</p>
-								<p className="mt-4 text-[11.5px] tabular-nums text-[#131210]/45">
-									Reference: {step.leadId}
-								</p>
 								<button
 									type="button"
 									onClick={onClose}
