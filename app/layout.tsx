@@ -14,6 +14,7 @@ import { BriefFlowHost } from "@/components/question-flow/BriefFlowHost"
 import { SiteChrome } from "./components/site-chrome"
 import { Suspense } from "react"
 import { AttributionCapture } from "./components/attribution-capture"
+import { ContactClickTracker } from "./components/contact-click-tracker"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -272,6 +273,9 @@ export default function RootLayout({
         <Suspense fallback={null}>
           <AttributionCapture />
         </Suspense>
+        {/* No Suspense needed: unlike AttributionCapture this reads no search
+            params, so it does not opt the tree out of static rendering. */}
+        <ContactClickTracker />
         <SchemaInjector schema={[ORGANIZATION_SCHEMA, WEBSITE_SCHEMA]} />
         {/* The dedicated landing pages under /lp/ carry their own header and
             closing block and get none of this — see ./components/site-chrome. */}

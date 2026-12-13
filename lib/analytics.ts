@@ -139,6 +139,8 @@ export const trackPageView = (url: string) => {
 // Conversion-adjacent click tracking. Use on the same anchor element that
 // surfaces the contact intent so GA4 + Meta Pixel both receive a tagged event
 // even when the user picks the WhatsApp / phone shortcut instead of the form.
+const firedContactChannels = new Set<string>()
+
 export const trackContactClick = (
   channel: 'whatsapp' | 'tel' | 'mailto',
   source?: string,
@@ -151,6 +153,28 @@ export const trackContactClick = (
         source: source || 'unknown',
         page_url: window.location.href,
       })
+    }
+
+    /*
+     * The Google Ads conversion. The GA4 event above reports nothing to Ads on
+     * its own, which is exactly why FL - Call Click sat on "Awaiting
+     * conversions" indefinitely: the label existed in ADS_CONVERSIONS and no
+     * code path ever sent it.
+     *
+     * Call and WhatsApp only. A mailto tap is weaker intent again, and this
+     * action is secondary and observation-only — the campaign bids toward the
+     * completed brief, not toward this.
+     *
+     * At most once per channel per page view: someone who taps twice is one
+     * interested visitor, not two, and an inflated secondary metric is read by
+     * a human who would then mistrust the rest.
+     */
+    if (
+      (channel === 'tel' || channel === 'whatsapp') &&
+      !firedContactChannels.has(channel)
+    ) {
+      firedContactChannels.add(channel)
+      trackAdsConversion(ADS_CONVERSIONS.callClick, {})
     }
     const fbq = (window as unknown as { fbq?: (...args: unknown[]) => void }).fbq
     if (typeof fbq === 'function') {
