@@ -12,6 +12,8 @@ import Navbar from "./components/navbar"
 import Footer from "./components/footer"
 import { BriefFlowHost } from "@/components/question-flow/BriefFlowHost"
 import { SiteChrome } from "./components/site-chrome"
+import { Suspense } from "react"
+import { AttributionCapture } from "./components/attribution-capture"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -228,9 +230,18 @@ export default function RootLayout({
   return (
     <html lang="en">
       {/* Google Ads Tag (gtag.js) — lazyOnload defers until browser is idle,
-          keeping main thread free for hydration + above-the-fold render. */}
+          keeping main thread free for hydration + above-the-fold render.
+
+          Two accounts are configured on purpose. AW-17423294527 is Frameleads'
+          own account, which is suspended over an unpaid balance; AW-18461121963
+          is Leadyst's, which is where paid search actually runs from. A
+          conversion only ever reports to the account whose tag fired it, so the
+          tag that matters is loaded first and every conversion is routed
+          explicitly by send_to (see ADS_CONVERSIONS in lib/analytics.ts).
+          Keeping the old id costs one config call and loses nothing if that
+          account is ever brought back. */}
       <Script
-        src="https://www.googletagmanager.com/gtag/js?id=AW-17423294527"
+        src="https://www.googletagmanager.com/gtag/js?id=AW-18461121963"
         strategy="lazyOnload"
       />
       <Script id="google-ads-gtag" strategy="lazyOnload">
@@ -238,6 +249,7 @@ export default function RootLayout({
           window.dataLayer = window.dataLayer || [];
           function gtag(){dataLayer.push(arguments);}
           gtag('js', new Date());
+          gtag('config', 'AW-18461121963');
           gtag('config', 'AW-17423294527');
         `}
       </Script>
@@ -252,6 +264,14 @@ export default function RootLayout({
         `}
       </Script>
       <body className={`${inter.className}`}>
+        {/* Stores gclid/wbraid/gbraid the moment an ad click lands, so an
+            enquiry made after a few clicks around the site can still be
+            valued back to the click that paid for it. useSearchParams needs
+            a Suspense boundary or it opts the whole tree out of static
+            rendering. */}
+        <Suspense fallback={null}>
+          <AttributionCapture />
+        </Suspense>
         <SchemaInjector schema={[ORGANIZATION_SCHEMA, WEBSITE_SCHEMA]} />
         {/* The dedicated landing pages under /lp/ carry their own header and
             closing block and get none of this — see ./components/site-chrome. */}

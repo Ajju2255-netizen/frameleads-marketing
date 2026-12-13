@@ -6,6 +6,9 @@
  * rate-limit messaging, and analytics events.
  */
 
+import { ADS_CONVERSIONS, setAdsUserData, trackAdsConversion } from "./analytics";
+import { readAttribution } from "./attribution";
+
 /**
  * Permissive source string. The Worker validates against the same regex
  * (lowercase + digits + hyphens, ≤ 64 chars) so every CTA placed across the
@@ -45,6 +48,19 @@ export type LeadPayload = {
 	source: LeadSource;
 	pageUrl?: string;
 	referrer?: string;
+	/*
+	 * Ad-click attribution. These used to be absent from this payload
+	 * entirely, so a lead from a short form — the sitelink pages, the free
+	 * audit box, the embedded form — fired a Google Ads conversion while
+	 * carrying nothing that could tie it back to the click. Google was told
+	 * the click converted; we could never tell it what the lead turned out to
+	 * be worth.
+	 */
+	gclid?: string;
+	wbraid?: string;
+	gbraid?: string;
+	utm?: string;
+	clickAt?: number;
 	/** Honeypot — leave undefined / empty in real forms */
 	hp?: string;
 };
@@ -102,6 +118,7 @@ const FRIENDLY = {
 
 export async function submitLead(payload: LeadPayload): Promise<LeadSubmitResult> {
 	const enriched: LeadPayload = {
+		...urlAttribution(),
 		...payload,
 		pageUrl:
 			payload.pageUrl ||
@@ -154,6 +171,16 @@ export async function submitLead(payload: LeadPayload): Promise<LeadSubmitResult
 					page_url: enriched.pageUrl,
 				});
 			}
+			// The Google Ads conversion itself. `generate_lead` above is a GA4
+			// event and reports nothing to Ads on its own — without this line
+			// the conversion action never leaves "Awaiting conversions" and any
+			// conversion-based bid strategy has no data to bid with.
+			// Enhanced conversions: hashed in the browser by gtag, never sent in
+			// the clear. Set immediately before the event so it applies to it.
+			setAdsUserData({ email: enriched.email, phone: enriched.phone });
+			trackAdsConversion(ADS_CONVERSIONS.leadSubmit, {
+				transaction_id: data.result.leadId,
+			});
 			// Meta Pixel: standard Lead event for Meta Ads optimisation. Uses USD
 			// for cross-property comparison; Meta accepts any value, this is just
 			// a placeholder until per-source LTV mapping is wired.
@@ -214,6 +241,8 @@ export type FlowLeadPayload = {
 	wbraid?: string;
 	gbraid?: string;
 	utm?: string;
+	/** Epoch ms of the ad click, so an offline value upload can be dated. */
+	clickAt?: number;
 	/** Honeypot — leave empty in real forms. */
 	hp?: string;
 };
@@ -241,24 +270,24 @@ function flowEndpointUrl(): string {
 	return base.replace(/\/api\/lead-submit\/?$/, "/api/flow-lead");
 }
 
-/** Google's click ids, read off the current URL rather than from storage. */
-function urlAttribution(): Pick<FlowLeadPayload, "gclid" | "wbraid" | "gbraid" | "utm"> {
+/**
+ * Google's click ids. Read from the landing url when it still carries one, and
+ * otherwise from storage — see lib/attribution.ts. Reading the url alone lost
+ * the click id for every visitor who browsed before enquiring.
+ */
+function urlAttribution(): Pick<
+	FlowLeadPayload,
+	"gclid" | "wbraid" | "gbraid" | "utm" | "clickAt"
+> {
 	if (typeof window === "undefined") return {};
-	try {
-		const p = new URL(window.location.href).searchParams;
-		const utm = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"]
-			.map((k) => (p.get(k) ? `${k}=${p.get(k)}` : ""))
-			.filter(Boolean)
-			.join("&");
-		return {
-			gclid: p.get("gclid") || undefined,
-			wbraid: p.get("wbraid") || undefined,
-			gbraid: p.get("gbraid") || undefined,
-			utm: utm || undefined,
-		};
-	} catch {
-		return {};
-	}
+	const a = readAttribution();
+	return {
+		gclid: a.gclid,
+		wbraid: a.wbraid,
+		gbraid: a.gbraid,
+		utm: a.utm,
+		clickAt: a.clickAt,
+	};
 }
 
 export async function submitFlowLead(payload: FlowLeadPayload): Promise<FlowLeadResult> {
@@ -330,6 +359,17 @@ export async function submitFlowLead(payload: FlowLeadPayload): Promise<FlowLead
 					flow: "question-flow",
 				});
 			}
+			// The Google Ads conversion. This is the one that matters for the
+			// paid landing pages: a brief that reached the partner platform is
+			// the event the campaign is bidding toward. transaction_id is the
+			// lead id so a later offline upload for the same lead de-duplicates
+			// against it rather than double-counting.
+			// Enhanced conversions: hashed in the browser by gtag, never sent in
+			// the clear. Set immediately before the event so it applies to it.
+			setAdsUserData({ email: enriched.email, phone: enriched.phone });
+			trackAdsConversion(ADS_CONVERSIONS.leadSubmit, {
+				transaction_id: data.result.leadId,
+			});
 			if (typeof w.fbq === "function") {
 				w.fbq("track", "Lead", {
 					content_name: payload.source,
