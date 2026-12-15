@@ -608,7 +608,7 @@ export function AdsModal({
 	}
 
 	const field =
-		"w-full border border-[#131210]/20 bg-[#F4F1EA] px-3.5 py-3 text-[15px] text-[#131210] transition-colors placeholder:text-[#131210]/35 focus:border-[#FF5A1F] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#FF5A1F]";
+		"w-full border border-[#131210]/20 bg-[#F4F1EA] px-3.5 py-3 text-[16px] text-[#131210] transition-colors sm:text-[15px] placeholder:text-[#131210]/35 focus:border-[#FF5A1F] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#FF5A1F]";
 	const fieldLabel = "text-[11.5px] font-semibold uppercase tracking-[0.12em] text-[#131210]/55";
 	const optional =
 		"text-[11px] font-normal normal-case tracking-normal text-[#131210]/40";
@@ -621,7 +621,7 @@ export function AdsModal({
 	   inside one is sealed into it — no z-index is high enough from in there. */
 	return createPortal(
 		<div
-			className="fixed inset-0 z-[300] flex items-end justify-center overflow-y-auto bg-[#131210]/80 p-0 sm:items-center sm:p-6"
+			className="fixed inset-0 z-[300] flex items-end justify-center overflow-hidden overscroll-contain bg-[#131210]/80 p-0 sm:items-center sm:p-6"
 			onMouseDown={(e) => e.target === e.currentTarget && tryClose()}
 			role="dialog"
 			aria-modal="true"
@@ -630,7 +630,7 @@ export function AdsModal({
 			<div
 				ref={box}
 				tabIndex={-1}
-				className="relative flex max-h-[94vh] w-full max-w-[880px] flex-col overflow-hidden bg-[#F4F1EA] outline-none sm:max-h-[86vh] sm:flex-row"
+				className="relative flex max-h-[92vh] max-h-[92dvh] min-h-0 w-full max-w-[880px] flex-col overflow-hidden bg-[#F4F1EA] outline-none sm:max-h-[86vh] sm:max-h-[86dvh] sm:flex-row"
 			>
 				{/* The progress hairline runs the full width of the panel, above
 				    both columns, so it reads as the state of the whole thing
@@ -729,7 +729,7 @@ export function AdsModal({
 				</aside>
 
 				{/* The paper. */}
-				<div className="relative flex min-w-0 flex-1 flex-col">
+				<div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
 					<button
 						type="button"
 						onClick={tryClose}
@@ -743,7 +743,7 @@ export function AdsModal({
 				    progress bar, and a thirteen-band budget question is taller
 				    than a laptop viewport — scrolling the whole panel would put
 				    the way out off the top of the screen. */}
-					<div className="flex-1 overflow-y-auto overscroll-contain px-5 pb-7 pr-12 pt-6 sm:px-9 sm:pb-9 sm:pr-14 sm:pt-10">
+					<div className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain px-5 pb-[calc(1.75rem+env(safe-area-inset-bottom))] pr-12 pt-6 sm:px-9 sm:pb-9 sm:pr-14 sm:pt-10">
 						{leaving ? (
 							<div>
 								<h2 id="fl-ads-heading" className={heading}>
