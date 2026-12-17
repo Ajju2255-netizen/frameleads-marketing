@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import posthog from "posthog-js";
 
 declare global { interface Window { Razorpay: any } }
 
@@ -44,6 +45,7 @@ export default function BuyButton({
   async function handleCheckout() {
     try {
       setLoading(true);
+      posthog.capture("checkout_started", { product_name: "Meta Ads Playbook", checkout_source: "buy_button" });
 
       console.log("Starting checkout process...");
       console.log("Customer details:", customerDetails);
@@ -116,6 +118,12 @@ export default function BuyButton({
         theme: { color: "#16a34a" },
         handler: function (response: any) {
           console.log("Payment successful:", response);
+          posthog.capture("payment_completed", {
+            product_name: "Meta Ads Playbook",
+            amount: order.amount,
+            currency: order.currency,
+            checkout_source: "buy_button",
+          });
           // On success, redirect to thank-you page (simple flow)
           // Optionally you can POST response to your server for verification later
           window.location.href = "/academy/thank-you";
@@ -142,6 +150,11 @@ export default function BuyButton({
       rzp.open();
     } catch (e) {
       console.error("Checkout error:", e);
+      posthog.capture("checkout_failed", {
+        product_name: "Meta Ads Playbook",
+        checkout_source: "buy_button",
+        error_message: e instanceof Error ? e.message : "Unknown error",
+      });
       alert("Could not start checkout. Check console.");
     } finally {
       setLoading(false);

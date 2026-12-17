@@ -1,3 +1,5 @@
+import posthog from 'posthog-js'
+
 // Google Analytics Configuration
 export const GA_MEASUREMENT_ID = 'G-Z1JNH8RDXW'
 
@@ -30,6 +32,7 @@ export const trackContactClick = (
 ) => {
   if (typeof window === 'undefined') return
   try {
+    posthog.capture('contact_clicked', { channel, source: source || 'unknown' })
     if (window.gtag) {
       window.gtag('event', 'contact_clicked', {
         channel,

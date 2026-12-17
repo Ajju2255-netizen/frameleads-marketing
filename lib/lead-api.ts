@@ -6,6 +6,8 @@
  * rate-limit messaging, and analytics events.
  */
 
+import posthog from "posthog-js";
+
 /**
  * Permissive source string. The Worker validates against the same regex
  * (lowercase + digits + hyphens, ≤ 64 chars) so every CTA placed across the
@@ -103,6 +105,7 @@ export async function submitLead(payload: LeadPayload): Promise<LeadSubmitResult
 			credentials: "omit",
 		});
 	} catch {
+		posthog.capture("lead_submit_failed", { source: payload.source, status: 0 });
 		return { ok: false, error: FRIENDLY.OFFLINE, status: 0 };
 	}
 
@@ -116,6 +119,18 @@ export async function submitLead(payload: LeadPayload): Promise<LeadSubmitResult
 	if (res.ok && data.success && data.result?.leadId) {
 		// Fire conversion events on every supported tracker. Best-effort —
 		// failures here must never block the success return.
+		try {
+			posthog.capture("lead_submitted", {
+				source: payload.source,
+				service: payload.service,
+				has_phone: !!payload.phone,
+				has_company: !!payload.company,
+				has_message: !!payload.message,
+				lead_id: data.result.leadId,
+			});
+		} catch {
+			// best-effort, never block submission
+		}
 		try {
 			const w = window as unknown as {
 				gtag?: (...args: unknown[]) => void;
@@ -159,5 +174,6 @@ export async function submitLead(payload: LeadPayload): Promise<LeadSubmitResult
 		FRIENDLY[res.status as 400 | 429 | 500] ||
 		data.error ||
 		"We couldn't submit your request. Please try again.";
+	posthog.capture("lead_submit_failed", { source: payload.source, status: res.status });
 	return { ok: false, error: friendly, status: res.status };
 }
