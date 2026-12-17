@@ -5,6 +5,7 @@ import { X, CreditCard, Shield, CheckCircle, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import posthog from "posthog-js";
 
 declare global { 
   interface Window { 
@@ -107,6 +108,7 @@ export default function CheckoutDrawer({
   async function handleCheckout() {
     try {
       setLoading(true);
+      posthog.capture("checkout_started", { product_name: productName, checkout_source: "checkout_drawer" });
 
       console.log("Starting checkout process...");
       console.log("Customer details:", customerDetails);
@@ -197,6 +199,12 @@ export default function CheckoutDrawer({
         theme: { color: "#16a34a" },
         handler: function (response: any) {
           console.log("Payment successful:", response);
+          posthog.capture("payment_completed", {
+            product_name: productName,
+            amount: order.amount,
+            currency: order.currency,
+            checkout_source: "checkout_drawer",
+          });
           window.location.href = "/academy/thank-you";
         },
         modal: {
@@ -224,6 +232,11 @@ export default function CheckoutDrawer({
       
       // Show a more user-friendly error message
       const errorMessage = e instanceof Error ? e.message : 'Unknown error occurred';
+      posthog.capture("checkout_failed", {
+        product_name: productName,
+        checkout_source: "checkout_drawer",
+        error_message: errorMessage,
+      });
       
       if (errorMessage.includes("authentication") || errorMessage.includes("incomplete")) {
         const shouldContact = confirm(

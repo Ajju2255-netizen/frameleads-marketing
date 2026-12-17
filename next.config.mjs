@@ -1,3 +1,7 @@
+// Proxy PostHog to the region in NEXT_PUBLIC_POSTHOG_HOST: us.i.posthog.com or eu.i.posthog.com
+const posthogApiHost = new URL(process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com").hostname
+const posthogAssetHost = posthogApiHost.replace(".i.posthog.com", "-assets.i.posthog.com")
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Cloudflare Workers handles image optimization at the CDN layer (and our
@@ -13,6 +17,24 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
+  async rewrites() {
+    return [
+      {
+        source: "/ingest/static/:path*",
+        destination: `https://${posthogAssetHost}/static/:path*`,
+      },
+      {
+        source: "/ingest/array/:path*",
+        destination: `https://${posthogAssetHost}/array/:path*`,
+      },
+      {
+        source: "/ingest/:path*",
+        destination: `https://${posthogApiHost}/:path*`,
+      },
+    ]
+  },
+  // This is required to support PostHog trailing slash API requests
+  skipTrailingSlashRedirect: true,
   async redirects() {
     return [
       // Phase 0 path-hygiene: legacy malformed routes → canonical lower-kebab.

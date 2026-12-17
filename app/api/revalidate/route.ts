@@ -1,5 +1,7 @@
 import { revalidateTag, revalidatePath } from "next/cache";
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
+import { SeverityNumber } from "@opentelemetry/api-logs";
+import { postHogLog, flushPostHogLogs } from "@/lib/posthog-logger";
 
 /**
  * POST /api/revalidate
@@ -15,6 +17,8 @@ export async function POST(req: Request) {
 	const auth = req.headers.get("authorization") ?? "";
 	const expected = process.env.REVALIDATE_TOKEN;
 	if (!expected || auth !== `Bearer ${expected}`) {
+		postHogLog("revalidate request rejected", { endpoint: "/api/revalidate", reason: "unauthorized" }, SeverityNumber.WARN);
+		after(() => flushPostHogLogs());
 		return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 	}
 
@@ -40,6 +44,13 @@ export async function POST(req: Request) {
 			pathsRevalidated.push(p);
 		}
 	}
+
+	postHogLog("cache revalidated", {
+		endpoint: "/api/revalidate",
+		tags_count: tagsRevalidated.length,
+		paths_count: pathsRevalidated.length,
+	});
+	after(() => flushPostHogLogs());
 
 	return NextResponse.json({
 		ok: true,
