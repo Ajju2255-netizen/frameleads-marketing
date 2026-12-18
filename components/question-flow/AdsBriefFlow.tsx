@@ -45,6 +45,7 @@ import {
 	type AdsPlan,
 } from "@/lib/data/ads-flow";
 import { submitFlowLead } from "@/lib/lead-api";
+import { trackBriefEvent } from "@/lib/analytics";
 import { claimAutoOpen } from "./brief-bus";
 import { looksLikeButton } from "./cta-dom";
 
@@ -455,6 +456,96 @@ export function AdsModal({
 		step.kind === "contact" ||
 		Object.values(contact).some((v) => v.trim() !== "");
 	const guard = started && step.kind !== "done";
+
+	/* ─────────────────────────── measurement ───────────────────────────
+	 *
+	 * Where visitors leave the brief, and nothing else.
+	 *
+	 * Forty paid clicks produced one lead and no record of what the other
+	 * thirty-nine did. Quitting on the first question and quitting on the
+	 * ninth are opposite problems — the first filtered somebody who was never
+	 * going to buy, the second lost somebody who had already invested five
+	 * minutes — and they want opposite fixes. Nothing here can tell them
+	 * apart without the step being recorded, so it is recorded.
+	 *
+	 * Strictly passive: it reads the step, it never sets one. Nothing in this
+	 * block can change which questions are asked or whether a brief submits.
+	 */
+	const lastSeen = useRef({ stage: "q", id: "", at: 0, done: false });
+	const stepKey = useRef("");
+	const bailed = useRef(false);
+
+	useEffect(() => {
+		const id = step.kind === "q" ? (plan.questions[step.at]?.id ?? "") : "";
+		lastSeen.current = {
+			stage: step.kind,
+			id,
+			at: step.kind === "q" ? step.at : -1,
+			done: step.kind === "done",
+		};
+
+		/*
+		 * One event per step reached, not per render. `plan` is rebuilt from
+		 * the answers, so without this a visitor editing a text answer would
+		 * re-report the question they are already on and inflate its count.
+		 * Going back and forward is the same step reached twice, which is
+		 * what a funnel wants.
+		 */
+		const key = step.kind === "q" ? `q:${step.at}` : step.kind;
+		if (stepKey.current === key) return;
+		stepKey.current = key;
+
+		const base = {
+			brief_source: source,
+			brief_service: answers.service ?? "",
+		};
+		if (step.kind === "q") {
+			trackBriefEvent("brief_question", {
+				...base,
+				question_id: id,
+				question_index: step.at,
+			});
+		} else if (step.kind === "contact") {
+			trackBriefEvent("brief_contact", {
+				...base,
+				questions_answered: plan.questions.length,
+			});
+		} else {
+			trackBriefEvent("brief_submitted", base);
+		}
+	}, [step, plan, source, answers.service]);
+
+	useEffect(() => {
+		trackBriefEvent("brief_open", {
+			brief_source: source,
+			brief_service: preset ?? "",
+		});
+
+		/*
+		 * Reported on close and on the page going away. A tab closed mid-brief
+		 * never runs a React cleanup, which is the case we most want to see;
+		 * `pagehide` covers it, and gtag beacons the event out. The guard stops
+		 * the two paths reporting the same abandonment twice.
+		 */
+		const bail = () => {
+			const last = lastSeen.current;
+			if (last.done || bailed.current) return;
+			bailed.current = true;
+			trackBriefEvent("brief_abandoned", {
+				brief_source: source,
+				last_stage: last.stage,
+				last_question_id: last.id,
+				last_question_index: last.at,
+			});
+		};
+		window.addEventListener("pagehide", bail);
+		return () => {
+			window.removeEventListener("pagehide", bail);
+			bail();
+		};
+		// Mount and unmount only: `source` and `preset` cannot change here.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, []);
 
 	const tryClose = useCallback(() => {
 		if (guard) setLeaving(true);

@@ -185,6 +185,43 @@ export const trackContactClick = (
   }
 }
 
+/**
+ * One step of the brief, reported to GA4.
+ *
+ * The brief is the only thing standing between a paid click and a lead, and
+ * nothing recorded what happened inside it. A visitor who answered nine
+ * questions and left looked exactly like one who never started, so the two
+ * could not be told apart: the first is an expensive loss worth chasing, the
+ * second is the qualification working as intended and costs us nothing.
+ *
+ * Measurement only. It never changes which questions are asked, in what order,
+ * or how they are answered, and it never blocks, delays or fails the flow.
+ *
+ * The parameters are GA4 custom dimensions, so they carry here whether or not
+ * anyone has registered them in the GA4 interface; until someone does, the
+ * events are countable but the parameters will not break out in reports.
+ */
+export type BriefEvent =
+  | 'brief_open'
+  | 'brief_question'
+  | 'brief_contact'
+  | 'brief_submitted'
+  | 'brief_abandoned'
+
+export const trackBriefEvent = (
+  action: BriefEvent,
+  params: Record<string, unknown> = {},
+) => {
+  try {
+    const w = window as unknown as { gtag?: (...a: unknown[]) => void }
+    if (typeof window === 'undefined' || typeof w.gtag !== 'function') return
+    w.gtag('event', action, params)
+  } catch {
+    // measurement must never break the thing being measured
+  }
+}
+
+
 // Declare gtag + fbq on window object
 declare global {
   interface Window {
