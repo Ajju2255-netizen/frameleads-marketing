@@ -1,5 +1,7 @@
 "use client";
 
+import { usePathname } from "next/navigation";
+
 /**
  * The qualifying flow on the paid landing pages (/lp/*).
  *
@@ -111,6 +113,20 @@ const RAIL_PROOF: { figure: string; label: string }[] = [
 
 const WHATSAPP =
 	"https://wa.me/919901450425?text=Hi%20Frameleads%2C%20following%20up%20on%20the%20brief%20I%20just%20sent";
+
+/**
+ * The paid landing pages, where the WhatsApp line above is withheld.
+ *
+ * This dialog serves two audiences. On /lp/* every visit was bought, and
+ * the brief is the only thing the click was paid for: a WhatsApp reply
+ * leaves the brief's answers behind, reaches nobody in Leadyst, and
+ * cannot be priced or followed up as a lead. Everywhere else the visitor
+ * arrived on their own, so a faster channel costs nothing and is offered.
+ *
+ * Matched the same way as the gates in SiteChrome and BriefFlowHost; keep
+ * the three in step.
+ */
+const PAID_PREFIX = "/lp/";
 
 /* ────────────────────────────── the contact ──────────────────────────── */
 
@@ -339,6 +355,7 @@ export function AdsModal({
 	preset?: string;
 	onClose: () => void;
 }) {
+	const paid = (usePathname() || "").startsWith(PAID_PREFIX);
 	const valid = preset ? !!serviceChoice(preset) : false;
 	const [answers, setAnswers] = useState<Record<string, string>>(
 		valid && preset ? { service: preset } : {},
@@ -1040,16 +1057,22 @@ export function AdsModal({
 								</h2>
 								<p className="mt-2.5 text-[14.5px] leading-relaxed text-[#131210]/65">
 									Specialists who work on exactly this will be in touch, usually within
-									one business day. In a hurry?{" "}
-									<a
-										href={WHATSAPP}
-										target="_blank"
-										rel="noopener noreferrer"
-										className="font-semibold text-[#FF5A1F] underline decoration-[#FF5A1F]/40 decoration-2 underline-offset-4 hover:decoration-[#FF5A1F]"
-									>
-										WhatsApp us
-									</a>{" "}
-									and we will move it up the queue.
+									one business day.
+									{paid ? null : (
+										<>
+											{" "}
+											In a hurry?{" "}
+											<a
+												href={WHATSAPP}
+												target="_blank"
+												rel="noopener noreferrer"
+												className="font-semibold text-[#FF5A1F] underline decoration-[#FF5A1F]/40 decoration-2 underline-offset-4 hover:decoration-[#FF5A1F]"
+											>
+												WhatsApp us
+											</a>{" "}
+											and we will move it up the queue.
+										</>
+									)}
 								</p>
 								<button
 									type="button"
