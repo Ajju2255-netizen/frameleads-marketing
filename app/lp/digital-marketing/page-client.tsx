@@ -67,7 +67,6 @@ import {
 } from "./content";
 
 const SOURCE = "lp-digital-marketing";
-const PHONE = "+919901450425";
 const EMAIL = "team@frameleads.com";
 /** The lines the ticker cycles. Strong ones are the offer and the capacity. */
 const NOTICES: { text: string; strong?: boolean }[] = [
@@ -79,8 +78,6 @@ const NOTICES: { text: string; strong?: boolean }[] = [
 ];
 
 const CALENDLY = "https://calendly.com/team-frameleads/30min";
-const WHATSAPP =
-	"https://wa.me/919901450425?text=Hi%20Frameleads%2C%20I%27d%20like%20to%20discuss%20a%20project.";
 
 /* ───────────────────────────── the furniture ─────────────────────────── */
 
@@ -241,13 +238,6 @@ export function DigitalMarketingLanding() {
 						<Wordmark />
 					</a>
 					<div className="flex items-center gap-6">
-						<a
-							href={`tel:${PHONE}`}
-							data-no-brief
-							className="hidden text-[14px] font-medium tabular-nums text-[#131210]/70 transition-colors hover:text-[#FF5A1F] sm:block"
-						>
-							+91 99014 50425
-						</a>
 						{/* A shortcut to the booking section rather than a second
 						    primary action. The brief stays the main ask: it takes a
 						    minute, it qualifies, and it routes. This is for the
@@ -766,27 +756,11 @@ export function DigitalMarketingLanding() {
 
 						<div className="grid gap-x-14 gap-y-3 text-[14.5px] sm:grid-cols-2">
 							<a
-								href={`tel:${PHONE}`}
-								data-no-brief
-								className="tabular-nums text-[#F4F1EA]/75 transition-colors hover:text-[#FF5A1F]"
-							>
-								+91 99014 50425
-							</a>
-							<a
 								href={`mailto:${EMAIL}`}
 								data-no-brief
 								className="text-[#F4F1EA]/75 transition-colors hover:text-[#FF5A1F]"
 							>
 								{EMAIL}
-							</a>
-							<a
-								href={WHATSAPP}
-								target="_blank"
-								rel="noopener noreferrer"
-								data-no-brief
-								className="text-[#F4F1EA]/75 transition-colors hover:text-[#FF5A1F]"
-							>
-								WhatsApp
 							</a>
 							<span className="text-[#F4F1EA]/55">Mon to Fri, 9am to 6pm IST</span>
 						</div>
